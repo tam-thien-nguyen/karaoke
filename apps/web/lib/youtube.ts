@@ -29,7 +29,8 @@ export function connectPlayer(
   const player = new Player(element, {
     width: "100%",
     height: "100%",
-    playerVars: { playsinline: 1, rel: 0 },
+    // The page has its own full screen button. The one of the player would leave out the bar and the QR code.
+    playerVars: { playsinline: 1, rel: 0, fs: 0 },
     events: {
       onReady() {
         ready = true;

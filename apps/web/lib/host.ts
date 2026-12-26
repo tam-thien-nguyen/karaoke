@@ -1,5 +1,5 @@
 import type { FinishReason, RoomState } from "@karaoke/shared";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 import type { RoomSnapshot } from "./room";
 
 /** A song that is over on this screen, whether or not the room knows it yet. */
@@ -47,4 +47,51 @@ export function useCountdown(id: string | null, seconds: number, onDone: () => v
   }, [id, seconds]);
 
   return left;
+}
+
+/** True once nobody has touched mouse, screen or keyboard for `seconds`. Always false while `watching` is false. */
+export function useIdle(watching: boolean, seconds: number): boolean {
+  const [idle, setIdle] = useState(false);
+
+  useEffect(() => {
+    if (!watching) return;
+    let timer = setTimeout(() => setIdle(true), seconds * 1000);
+    const listeners = new AbortController();
+    const wake = () => {
+      setIdle(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => setIdle(true), seconds * 1000);
+    };
+    for (const event of ["pointermove", "pointerdown", "keydown"]) {
+      window.addEventListener(event, wake, { signal: listeners.signal });
+    }
+    return () => {
+      listeners.abort();
+      clearTimeout(timer);
+      setIdle(false);
+    };
+  }, [watching, seconds]);
+
+  return idle;
+}
+
+function subscribeToFullscreen(listener: () => void) {
+  document.addEventListener("fullscreenchange", listener);
+  return () => document.removeEventListener("fullscreenchange", listener);
+}
+
+/** Shows the whole page in full screen, so that the bar and the QR code stay visible. */
+export function useFullscreen() {
+  const isFullscreen = useSyncExternalStore(
+    subscribeToFullscreen,
+    () => document.fullscreenElement !== null,
+    () => false,
+  );
+  return {
+    /** iPhones cannot show a page in full screen. */
+    canFullscreen: document.fullscreenEnabled,
+    isFullscreen,
+    toggleFullscreen: () =>
+      isFullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen(),
+  };
 }

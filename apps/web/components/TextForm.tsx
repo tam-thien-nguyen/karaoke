@@ -8,6 +8,8 @@ type TextFormProps = Omit<ComponentProps<"input">, "onSubmit"> & {
   busy: boolean;
   feedback: { text: string; failed?: boolean } | null;
   primary?: boolean;
+  /** Puts the button next to the field, for a short button text. */
+  inline?: boolean;
   onValueChange: (value: string) => void;
   onSubmit: () => void;
 };
@@ -20,6 +22,7 @@ export function TextForm({
   busy,
   feedback,
   primary,
+  inline,
   onValueChange,
   onSubmit,
   ...input
@@ -32,20 +35,24 @@ export function TextForm({
         onSubmit();
       }}
     >
-      <label className="block space-y-2">
-        <span className="label block">{label}</span>
-        {/* Phones zoom into fields with text smaller than 16px. */}
-        <input
-          className="block h-12 w-full rounded-xl border border-line bg-background px-4 text-base text-strong placeholder:text-subtle"
-          value={value}
-          readOnly={busy}
-          onChange={(event) => onValueChange(event.target.value)}
-          {...input}
-        />
-      </label>
-      <Button type="submit" primary={primary} disabled={busy || !value.trim()}>
-        {submitLabel}
-      </Button>
+      <div className={inline ? "flex items-end gap-2" : "space-y-3"}>
+        <label className="block min-w-0 flex-1 space-y-2">
+          <span className="label block">{label}</span>
+          {/* Phones zoom into fields with text smaller than 16px. */}
+          <input
+            className="block h-12 w-full rounded-xl border border-line bg-background px-4 text-base text-strong placeholder:text-subtle"
+            value={value}
+            readOnly={busy}
+            onChange={(event) => onValueChange(event.target.value)}
+            {...input}
+          />
+        </label>
+        <div className={inline ? "grid h-12 shrink-0 items-center" : undefined}>
+          <Button type="submit" primary={primary} disabled={busy || !value.trim()}>
+            {submitLabel}
+          </Button>
+        </div>
+      </div>
       <p role="status" className={feedback?.failed ? "text-strong" : undefined}>
         {feedback?.text}
       </p>

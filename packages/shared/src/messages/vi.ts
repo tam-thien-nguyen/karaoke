@@ -1,7 +1,4 @@
-import type { CloseReason, ErrorCode } from "./protocol";
-
-/** `offline` comes from the web app itself, when there is no connection to send on. */
-export type FailureCode = ErrorCode | "offline";
+import type { CloseReason, FailureCode } from "../protocol";
 
 export const vi = {
   errors: {
@@ -29,6 +26,7 @@ export const vi = {
     connecting: "Đang kết nối với phòng…",
     reconnecting: "Mất kết nối. Đang kết nối lại…",
   },
+  language: "Ngôn ngữ",
   songCount: (count: number) => `${count} bài`,
   home: {
     subtitle: "Quét mã, chọn bài, rồi hát.",
@@ -60,6 +58,8 @@ export const vi = {
     remove: "Xóa",
     removeSong: (title: string) => `Xóa ${title}`,
     skip: "Bỏ qua",
+    fullscreen: "Toàn màn hình",
+    exitFullscreen: "Thoát toàn màn hình",
     newRoom: "Tạo phòng mới",
     newRoomQuestion: "Tạo phòng mới?",
     newRoomWarning: "Hàng đợi sẽ mất và mã QR cũ hết dùng được. Mọi người phải quét mã mới.",
@@ -104,5 +104,3 @@ export const vi = {
     turnAfter: (songs: number) => `Còn ${songs} bài trước lượt bạn.`,
   },
 };
-
-export type Messages = typeof vi;

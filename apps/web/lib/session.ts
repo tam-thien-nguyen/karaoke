@@ -1,22 +1,12 @@
 import type { HostSession } from "@karaoke/shared";
 import { useSyncExternalStore } from "react";
+import { save, subscribe } from "./storage";
 
 const HOST_KEY = "karaoke.host";
 const GUEST_KEY = "karaoke.guest";
 const GUEST_NAME_KEY = "karaoke.guestName";
 
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function saveHostSession(session: HostSession | null) {
-  if (session) localStorage.setItem(HOST_KEY, JSON.stringify(session));
-  else localStorage.removeItem(HOST_KEY);
-  listeners.forEach((listener) => listener());
-}
+export const saveHostSession = (session: HostSession | null) => save(HOST_KEY, session && JSON.stringify(session));
 
 /** Undefined while the page is prerendered and hydrated, null when this device hosts no room. */
 export function useHostSession(): HostSession | null | undefined {
@@ -46,4 +36,4 @@ export function useGuestToken(): string | null {
 
 /** The name this guest used last, offered again in the next room. */
 export const lastGuestName = () => localStorage.getItem(GUEST_NAME_KEY) ?? "";
-export const saveGuestName = (name: string) => localStorage.setItem(GUEST_NAME_KEY, name);
+export const saveGuestName = (name: string) => save(GUEST_NAME_KEY, name);

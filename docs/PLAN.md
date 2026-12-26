@@ -78,7 +78,9 @@ Các quyết định khi làm bước 3:
 
 - Thanh mỏng phía trên video hiện bài đang hát và 2-3 bài kế tiếp kèm tên người hát. Không đặt gì đè lên player YouTube.
 - Fullscreen cả trang, không phải riêng player. Nút tự ẩn sau 3 giây, di chuột thì hiện lại.
-- Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bỏ qua**, **Toàn màn hình**.
+- Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bỏ qua**, **Tạo phòng mới**, **Toàn màn hình**.
+- Nút chỉ tự ẩn khi đang phát bài và không có khung nào đang mở. Khi nút ẩn, tên bài dùng luôn chỗ trống.
+- Di chuột trên video không làm nút hiện lại, vì trình duyệt không báo cho trang biết chuột đang ở trong player YouTube. Đưa chuột lên thanh phía trên video thì nút hiện.
 - Bấm **Mã QR**: video thu nhỏ sang trái và vẫn phát, mã QR hiện bên phải và tự ẩn sau 30 giây.
 - Giữa hai bài: màn hình mời người hát kế tiếp với mã QR lớn, đếm ngược 10 giây rồi tự phát, có nút **Hát ngay**.
 - Bấm **Bỏ qua**: bài kế tiếp phát ngay, không có màn hình mời và không đếm ngược.
@@ -117,6 +119,8 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 - Mặc định theo trình duyệt. Ngôn ngữ khác thì dùng tiếng Anh.
 - Chỉ giao diện được dịch. Tên bài hát và chữ tìm kiếm giữ nguyên.
 - Server chỉ trả mã lỗi, web tự dịch.
+- Bản dịch nằm trong `packages/shared/src/messages/`. Tiếng Việt viết trước. TypeScript báo lỗi nếu bản tiếng Anh hoặc tiếng Đức thiếu câu nào.
+- Trang thử quảng cáo chỉ có tiếng Việt, vì nó là công cụ của host.
 
 ## Chưa làm
 
@@ -128,7 +132,7 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Thử lại trên `workers.dev` sau khi deploy, vì `localhost` có thể khác.
 2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.**
 3. Tìm kiếm YouTube. **Xong ngày 2026-12-27.**
-4. Hoàn thiện giao diện và ba ngôn ngữ.
+4. Hoàn thiện giao diện và ba ngôn ngữ. **Xong ngày 2026-12-27.**
 5. Hướng dẫn deploy lên Cloudflare.
 
 Mỗi bước có test cho phần logic, được chạy thử thật, rồi mới commit. Hỏi trước khi push.

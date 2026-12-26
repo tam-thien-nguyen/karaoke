@@ -1,23 +1,25 @@
 "use client";
 
-import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, vi as text, type Command, type FailureCode, type Song } from "@karaoke/shared";
+import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, type Command, type FailureCode, type Messages, type Song } from "@karaoke/shared";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/Button";
 import { Heading } from "@/components/Heading";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { SongList } from "@/components/SongList";
 import { Tabs } from "@/components/Tabs";
 import { TextForm } from "@/components/TextForm";
 import { searchSongs } from "@/lib/api";
 import { formatDuration } from "@/lib/duration";
 import { useTextForm } from "@/lib/form";
+import { useText } from "@/lib/language";
 import { useRoom } from "@/lib/room";
 import { lastGuestName, saveGuestName, useGuestToken } from "@/lib/session";
 
 type Tab = "find" | "queue";
 
 /** The song a guest has tapped. It joins the queue only after a second tap on the check button. */
-type Picked = { videoId: string; step: "chosen" | "adding" | "added"; error?: string };
+type Picked = { videoId: string; step: "chosen" | "adding" | "added"; error?: FailureCode };
 
 export default function JoinPage() {
   return (
@@ -32,8 +34,12 @@ export default function JoinPage() {
 function Join() {
   const code = useSearchParams().get("room");
   const token = useGuestToken();
-  if (!code) return <Heading title={text.guest.noRoomTitle} subtitle={text.guest.noRoom} />;
-  return token && <GuestRoom key={code} code={code} token={token} />;
+  const text = useText();
+  if (!token) return null;
+  if (!code) {
+    return <Heading title={text.guest.noRoomTitle} subtitle={text.guest.noRoom} aside={<LanguageSelect />} />;
+  }
+  return <GuestRoom key={code} code={code} token={token} />;
 }
 
 function GuestRoom({ code, token }: { code: string; token: string }) {
@@ -43,15 +49,17 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
   const [results, setResults] = useState<Song[]>([]);
   const [picked, setPicked] = useState<Picked | null>(null);
   const { state, name } = room;
+  const text = useText();
 
   const searchForm = useTextForm(async (songName) => {
     // Closes the keyboard of a phone, which would cover the results.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     const result = await searchSongs(code, token, songName);
-    if ("error" in result) return { text: text.errors[result.error], failed: true };
+    if ("error" in result) return { say: (text) => text.errors[result.error], failed: true };
+    const count = result.songs.length;
     setResults(result.songs);
     setPicked(null);
-    return { text: result.songs.length ? text.guest.found(result.songs.length) : text.guest.foundNothing };
+    return { say: ({ guest }) => (count ? guest.found(count) : guest.foundNothing) };
   });
 
   async function add(videoId: string) {
@@ -60,19 +68,21 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
     // The guest may have tapped another song in the meantime.
     setPicked((now) => {
       if (now?.videoId !== videoId) return now;
-      return error ? { videoId, step: "chosen", error: text.errors[error] } : { videoId, step: "added" };
+      return error ? { videoId, step: "chosen", error } : { videoId, step: "added" };
     });
   }
 
   if (room.status === "closed") {
-    return <Heading title={text.closed[room.reason]} subtitle={text.guest.closedHint} />;
+    return (
+      <Heading title={text.closed[room.reason]} subtitle={text.guest.closedHint} aside={<LanguageSelect />} />
+    );
   }
 
   if (!state) return <Heading title={text.guest.title} subtitle={text.connection.connecting} />;
   if (!name) {
     return (
       <>
-        <Heading title={text.guest.askName} subtitle={text.guest.askNameHint} />
+        <Heading title={text.guest.askName} subtitle={text.guest.askNameHint} aside={<LanguageSelect />} />
         <NameForm
           send={send}
           primary
@@ -89,14 +99,18 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
   return (
     <>
       <div className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <Heading title={text.guest.title} subtitle={text.guest.name(name)} />
-          <div className="shrink-0">
-            <Button aria-expanded={renaming} onClick={() => setRenaming(!renaming)}>
-              {renaming ? text.guest.cancelRename : text.guest.rename}
-            </Button>
-          </div>
-        </div>
+        <Heading
+          title={text.guest.title}
+          subtitle={text.guest.name(name)}
+          aside={
+            <>
+              <LanguageSelect />
+              <Button aria-expanded={renaming} onClick={() => setRenaming(!renaming)}>
+                {renaming ? text.guest.cancelRename : text.guest.rename}
+              </Button>
+            </>
+          }
+        />
         {renaming && (
           <NameForm
             send={send}
@@ -126,6 +140,7 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
             <TextForm
               {...searchForm}
               primary
+              inline
               type="search"
               enterKeyHint="search"
               autoComplete="off"
@@ -138,33 +153,37 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
               <SongList
                 title={text.guest.results}
                 label="YouTube"
-                songs={results.map(({ videoId, title, channel, seconds }) => ({
-                  id: videoId,
-                  title,
-                  detail: `${formatDuration(seconds)} · ${channel}`,
-                  active: videoId === picked?.videoId,
-                  mark: queue.some((entry) => entry.videoId === videoId) ? text.guest.queued : undefined,
-                  onSelect: () => setPicked({ videoId, step: "chosen" }),
-                  children: videoId === picked?.videoId && (
-                    <div className="grid">
-                      {picked.step !== "added" && (
-                        <Button primary disabled={picked.step === "adding"} onClick={() => add(videoId)}>
-                          {picked.step === "adding" ? text.guest.adding : `✓ ${text.guest.add}`}
-                        </Button>
-                      )}
-                      <p role="status" className="text-strong not-first:not-empty:mt-2">
-                        {picked.step === "added" ? text.guest.added : picked.error}
-                      </p>
-                    </div>
-                  ),
-                }))}
+                songs={results.map(({ videoId, title, channel, seconds }) => {
+                  const step = videoId === picked?.videoId ? picked.step : null;
+                  const isQueued = queue.some((entry) => entry.videoId === videoId);
+                  return {
+                    id: videoId,
+                    title,
+                    detail: `${formatDuration(seconds)} · ${channel}`,
+                    active: step !== null,
+                    mark: isQueued && step !== "added" ? text.guest.queued : undefined,
+                    onSelect: () => setPicked({ videoId, step: "chosen" }),
+                    children: step && (
+                      <div className="grid">
+                        {step !== "added" && (
+                          <Button primary disabled={step === "adding"} onClick={() => add(videoId)}>
+                            {step === "adding" ? text.guest.adding : `✓ ${text.guest.add}`}
+                          </Button>
+                        )}
+                        <p role="status" className="text-strong not-first:not-empty:mt-2">
+                          {step === "added" ? text.guest.added : picked?.error && text.errors[picked.error]}
+                        </p>
+                      </div>
+                    ),
+                  };
+                })}
               />
             )}
           </>
         ) : (
           <>
             <p role="status" className="text-strong">
-              {turnText(songsUntil(state, name))}
+              {turnText(text, songsUntil(state, name))}
             </p>
             <SongList
               title={text.guest.queueTitle}
@@ -197,7 +216,7 @@ type NameFormProps = {
 function NameForm({ send, initialName, label, submitLabel, primary, onSaved }: NameFormProps) {
   const form = useTextForm(async (name) => {
     const error = await send({ type: "rename", name });
-    if (error) return { text: text.errors[error], failed: true };
+    if (error) return { say: (text) => text.errors[error], failed: true };
     saveGuestName(name.trim());
     onSaved?.();
     return null;
@@ -215,7 +234,7 @@ function NameForm({ send, initialName, label, submitLabel, primary, onSaved }: N
   );
 }
 
-function turnText(songs: number | null) {
+function turnText(text: Messages, songs: number | null) {
   if (songs === null) return text.guest.noTurn;
   return songs === 0 ? text.guest.myTurn : text.guest.turnAfter(songs);
 }

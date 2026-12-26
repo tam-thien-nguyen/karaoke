@@ -1,10 +1,11 @@
 "use client";
 
-import { vi as text, type CloseReason, type HostSession } from "@karaoke/shared";
+import type { CloseReason, FailureCode, HostSession } from "@karaoke/shared";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Button } from "@/components/Button";
 import { Heading } from "@/components/Heading";
 import { HostScreen } from "@/components/HostScreen";
+import { LanguageSelect } from "@/components/LanguageSelect";
 import { NowPlaying } from "@/components/NowPlaying";
 import { Panel } from "@/components/Panel";
 import { QrCode } from "@/components/QrCode";
@@ -12,13 +13,23 @@ import { SongList } from "@/components/SongList";
 import { TextForm } from "@/components/TextForm";
 import { createRoom, replaceRoom } from "@/lib/api";
 import { useTextForm } from "@/lib/form";
-import { hostPhase, isFinishDue, joinLink, useCountdown, type Finished } from "@/lib/host";
+import {
+  hostPhase,
+  isFinishDue,
+  joinLink,
+  useCountdown,
+  useFullscreen,
+  useIdle,
+  type Finished,
+} from "@/lib/host";
+import { useText } from "@/lib/language";
 import { useRoom } from "@/lib/room";
 import { saveHostSession, useHostSession } from "@/lib/session";
 import { useYouTubePlayer } from "@/lib/youtube";
 
 const INVITE_SECONDS = 10;
 const QR_SECONDS = 30;
+const BUTTON_SECONDS = 3;
 
 type SidePanel = "qr" | "list" | "newRoom";
 
@@ -44,16 +55,17 @@ export default function HostPage() {
 }
 
 function SignIn({ reason }: { reason: CloseReason | null }) {
+  const text = useText();
   const form = useTextForm(async (password) => {
     const result = await createRoom(password);
-    if ("error" in result) return { text: text.errors[result.error], failed: true };
+    if ("error" in result) return { say: (text) => text.errors[result.error], failed: true };
     saveHostSession(result);
     return null;
   });
 
   return (
     <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
-      <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} />
+      <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} aside={<LanguageSelect />} />
       {reason && (
         <p role="status" className="text-strong">
           {text.closed[reason]}
@@ -79,12 +91,14 @@ type HostRoomProps = {
 };
 
 function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps) {
+  const text = useText();
   const { room, send, connect } = useRoom(session.code, "host", session.hostToken);
   const [startedIds, setStartedIds] = useState<string[]>([]);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [openPanel, setOpenPanel] = useState<SidePanel | null>(null);
   const [replacing, setReplacing] = useState(false);
-  const [panelError, setPanelError] = useState("");
+  const [panelError, setPanelError] = useState<FailureCode | null>(null);
+  const { canFullscreen, isFullscreen, toggleFullscreen } = useFullscreen();
 
   const state = room.status === "closed" ? null : room.state;
   const current = state?.current ?? null;
@@ -95,6 +109,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
 
   // The other screens already show the code.
   const panel = openPanel === "qr" && !isPlaying ? null : openPanel;
+  const buttonsHidden = useIdle(isPlaying && !panel, BUTTON_SECONDS);
 
   const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) =>
     setFinished({ entryId, reason }),
@@ -131,28 +146,27 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   }
 
   function toggle(next: SidePanel) {
-    setPanelError("");
+    setPanelError(null);
     setOpenPanel(panel === next ? null : next);
   }
 
   async function remove(entryId: string) {
-    const error = await send({ type: "remove", entryId });
-    setPanelError(error ? text.errors[error] : "");
+    setPanelError(await send({ type: "remove", entryId }));
   }
 
   async function openNewRoom() {
     setReplacing(true);
-    setPanelError("");
+    setPanelError(null);
     const result = await replaceRoom(session);
     if (!("error" in result)) return saveHostSession(result);
-    setPanelError(text.errors[result.error]);
+    setPanelError(result.error);
     setReplacing(false);
   }
 
   const qr = { link: joinLink(location.href, session.code, process.env.LAN_ADDRESS), label: text.host.qrLabel };
 
   return (
-    <main className="flex h-dvh flex-col gap-4 p-4">
+    <main className={`flex h-dvh flex-col gap-4 p-4 ${buttonsHidden ? "cursor-none" : ""}`}>
       <header className="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-center">
         {isPlaying && current ? (
           <NowPlaying
@@ -168,7 +182,12 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
           {state && room.status === "connecting" && text.connection.reconnecting}
         </p>
         {state && (
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div
+            className={`flex shrink-0 flex-wrap items-center gap-2 ${
+              // On wide screens the songs take the free place. On narrow ones that would resize the video.
+              buttonsHidden ? "not-has-focus-visible:max-lg:invisible not-has-focus-visible:lg:hidden" : ""
+            }`}
+          >
             {isPlaying && (
               <Button aria-expanded={panel === "qr"} onClick={() => toggle("qr")}>
                 {text.host.showQr}
@@ -187,6 +206,12 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
             <Button aria-expanded={panel === "newRoom"} onClick={() => toggle("newRoom")}>
               {text.host.newRoom}
             </Button>
+            {canFullscreen && (
+              <Button onClick={toggleFullscreen}>
+                {isFullscreen ? text.host.exitFullscreen : text.host.fullscreen}
+              </Button>
+            )}
+            {!isPlaying && <LanguageSelect />}
           </div>
         )}
       </header>
@@ -271,7 +296,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
               </Panel>
             )}
             <p role="status" className="text-strong">
-              {panelError}
+              {panelError && text.errors[panelError]}
             </p>
           </aside>
         )}

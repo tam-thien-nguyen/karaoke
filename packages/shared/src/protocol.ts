@@ -21,6 +21,9 @@ export type ErrorCode =
   | "password_not_set"
   | "too_many_attempts";
 
+/** `offline` comes from the web app itself, when there is no connection to send on. */
+export type FailureCode = ErrorCode | "offline";
+
 /** `POST /api/rooms` with `{ password }`, or `POST /api/rooms/:code/replace` with the host token as bearer. */
 export type HostSession = { code: string; hostToken: string };
 export type ApiError = { error: ErrorCode };
