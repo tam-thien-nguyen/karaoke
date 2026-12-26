@@ -16,17 +16,18 @@ Cần Node.js 24.15 trở lên và Yarn 4.
    ```
 
 2. Mở `.env` và điền mật khẩu sau `HOST_PASSWORD=`. Đừng điền vào `.env.example`, vì file đó lên GitHub.
-3. Chạy app giống như khi đã deploy.
+3. Chạy app.
 
    ```bash
-   yarn start
+   yarn dev
    ```
 
-4. Mở http://localhost:8787/host và nhập mật khẩu.
+4. Mở http://localhost:3000/host và nhập mật khẩu.
+5. Quét mã QR bằng điện thoại dùng cùng Wi-Fi. Mã QR tự chứa địa chỉ mạng của máy.
 
-Để điện thoại cùng Wi-Fi quét được mã QR, mở trang host bằng địa chỉ mạng của máy, không dùng `localhost`. Lệnh `yarn start` in địa chỉ này ra, ví dụ `http://192.168.1.20:8787`. Nếu điện thoại không vào được, tường lửa của máy đang chặn `workerd`. Trên macOS, cho phép nó trong **System Settings > Network > Firewall > Options**.
+Nếu đổi sang Wi-Fi khác, chạy lại `yarn dev` để mã QR có địa chỉ mới. Nếu điện thoại không vào được, tường lửa của máy có thể đang chặn `node`. Trên macOS, xem trong **System Settings > Network > Firewall > Options**.
 
-Khi sửa code, dùng `yarn dev` và mở http://localhost:3000. Trang tự cập nhật, còn API được chuyển tới Worker ở cổng 8787.
+`yarn start` chạy bản build giống như khi đã deploy, ở http://localhost:8787. Để thử bản này bằng điện thoại, mở trang host bằng địa chỉ mạng mà lệnh in ra, và cho phép `workerd` trong tường lửa.
 
 ## Kiểm tra
 

@@ -17,6 +17,13 @@ export function isFinishDue(room: RoomSnapshot, finished: Finished | null): bool
   return room.status === "open" && finished !== null && room.state?.current?.id === finished.entryId;
 }
 
+/** `lanAddress` is set by `yarn dev`, because a phone cannot open a `localhost` link. */
+export function joinLink(pageUrl: string, code: string, lanAddress?: string): string {
+  const link = new URL(`/join?room=${code}`, pageUrl);
+  if (lanAddress && link.hostname === "localhost") link.hostname = lanAddress;
+  return link.href;
+}
+
 /** Counts down once per `id` and returns the seconds left. Counts nothing while `id` is null. */
 export function useCountdown(id: string | null, seconds: number, onDone: () => void) {
   const [left, setLeft] = useState(seconds);

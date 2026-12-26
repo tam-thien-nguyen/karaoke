@@ -12,7 +12,7 @@ import { SongList } from "@/components/SongList";
 import { TextForm } from "@/components/TextForm";
 import { createRoom, replaceRoom } from "@/lib/api";
 import { useTextForm } from "@/lib/form";
-import { hostPhase, isFinishDue, useCountdown, type Finished } from "@/lib/host";
+import { hostPhase, isFinishDue, joinLink, useCountdown, type Finished } from "@/lib/host";
 import { useRoom } from "@/lib/room";
 import { saveHostSession, useHostSession } from "@/lib/session";
 import { useYouTubePlayer } from "@/lib/youtube";
@@ -143,7 +143,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
     setReplacing(false);
   }
 
-  const qr = { link: `${location.origin}/join?room=${session.code}`, label: text.host.qrLabel };
+  const qr = { link: joinLink(location.href, session.code, process.env.LAN_ADDRESS), label: text.host.qrLabel };
 
   return (
     <main className="flex h-dvh flex-col gap-4 p-4">
