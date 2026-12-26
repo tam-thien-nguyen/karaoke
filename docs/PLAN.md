@@ -81,6 +81,7 @@ Các quyết định khi làm bước 3:
 - Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bỏ qua**, **Toàn màn hình**.
 - Bấm **Mã QR**: video thu nhỏ sang trái và vẫn phát, mã QR hiện bên phải và tự ẩn sau 30 giây.
 - Giữa hai bài: màn hình mời người hát kế tiếp với mã QR lớn, đếm ngược 10 giây rồi tự phát, có nút **Hát ngay**.
+- Bấm **Bỏ qua**: bài kế tiếp phát ngay, không có màn hình mời và không đếm ngược.
 - Chưa có bài: hiện mã QR lớn. Bài đầu tiên cần bấm **Bắt đầu** để trình duyệt cho phát tiếng.
 
 ## Giao diện điện thoại

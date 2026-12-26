@@ -80,7 +80,7 @@ type HostRoomProps = {
 
 function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps) {
   const { room, send, connect } = useRoom(session.code, "host", session.hostToken);
-  const [startedId, setStartedId] = useState<string | null>(null);
+  const [startedIds, setStartedIds] = useState<string[]>([]);
   const [finished, setFinished] = useState<Finished | null>(null);
   const [openPanel, setOpenPanel] = useState<SidePanel | null>(null);
   const [replacing, setReplacing] = useState(false);
@@ -89,7 +89,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const state = room.status === "closed" ? null : room.state;
   const current = state?.current ?? null;
   const upcoming = state?.upcoming ?? [];
-  const phase = state && hostPhase(state, startedId);
+  const phase = state && hostPhase(state, startedIds);
   const isPlaying = phase === "playing";
   const isOver = current !== null && current.id === finished?.entryId;
 
@@ -120,7 +120,14 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
 
   function startSong() {
     onAllowSound();
-    setStartedId(current?.id ?? null);
+    if (current) setStartedIds([current.id]);
+  }
+
+  /** The host pressed a button, so the next song starts without an invitation. */
+  function skip(entryId: string) {
+    onAllowSound();
+    if (upcoming.length > 0) setStartedIds([...startedIds, upcoming[0].id]);
+    setFinished({ entryId, reason: "skipped" });
   }
 
   function toggle(next: SidePanel) {
@@ -172,7 +179,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
                 <Button aria-expanded={panel === "list"} onClick={() => toggle("list")}>
                   {text.host.list}
                 </Button>
-                <Button disabled={isOver} onClick={() => setFinished({ entryId: current.id, reason: "skipped" })}>
+                <Button disabled={isOver} onClick={() => skip(current.id)}>
                   {text.host.skip}
                 </Button>
               </>

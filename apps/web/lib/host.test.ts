@@ -7,11 +7,11 @@ const state: RoomState = { version: 1, current: song, upcoming: [] };
 const room = { state, name: null, status: "open" } as const;
 const finished = { entryId: "a", reason: "ended" } as const;
 
-test("a song waits for its singer until this screen has started it", () => {
-  expect(hostPhase({ ...state, current: null }, null)).toBe("empty");
-  expect(hostPhase(state, null)).toBe("invite");
-  expect(hostPhase(state, "the song before")).toBe("invite");
-  expect(hostPhase(state, "a")).toBe("playing");
+test("a song waits for its singer unless it has been started or follows a skip", () => {
+  expect(hostPhase({ ...state, current: null }, ["a"])).toBe("empty");
+  expect(hostPhase(state, [])).toBe("invite");
+  expect(hostPhase(state, ["the song before"])).toBe("invite");
+  expect(hostPhase(state, ["the song before", "a"])).toBe("playing");
 });
 
 test("a finish is due while the room is open and still on that song", () => {

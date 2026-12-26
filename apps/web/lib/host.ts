@@ -7,9 +7,10 @@ export type Finished = { entryId: string; reason: FinishReason };
 
 export type HostPhase = "empty" | "invite" | "playing";
 
-export function hostPhase({ current }: RoomState, startedId: string | null): HostPhase {
+/** `startedIds` are the songs that need no invitation: started by hand, or next in line after a skip. */
+export function hostPhase({ current }: RoomState, startedIds: string[]): HostPhase {
   if (!current) return "empty";
-  return current.id === startedId ? "playing" : "invite";
+  return startedIds.includes(current.id) ? "playing" : "invite";
 }
 
 /** Stays true until the room has moved on, so a finish that got lost goes out again after a reconnect. */
