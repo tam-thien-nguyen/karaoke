@@ -1,0 +1,108 @@
+# Kế hoạch MVP karaoke
+
+Tài liệu này ghi các quyết định đã chốt. Quy tắc viết code nằm trong [CLAUDE.md](../CLAUDE.md).
+
+## App làm gì
+
+- Màn hình chính (host) chạy trên máy tính nối TV và loa. Host phát lần lượt các video karaoke YouTube.
+- Khách quét mã QR trên host bằng điện thoại, tìm bài và chọn. Bài vào hàng đợi trên server. Bài thêm trước hát trước (queue, không phải stack).
+- App dùng cho cá nhân và bạn bè, chạy trên internet.
+
+## Công nghệ
+
+- Yarn workspaces, tất cả là TypeScript. Một app, một lần deploy, không microservices.
+- `apps/web`: Next.js static export và Tailwind. Có trang `/host` và `/join?room=CODE`.
+- `apps/worker`: một Cloudflare Worker phục vụ file tĩnh, API và WebSocket. Worker có hai Durable Object:
+  - `Room`: mỗi phòng một cái, giữ hàng đợi và bài đang hát trong SQLite.
+  - `Search`: một cái cho cả app. Nó gọi YouTube Data API v3, cache kết quả, đếm quota và nhớ video bị lỗi.
+- `packages/shared`: type và bản dịch dùng chung.
+- Cloudflare tự build từ GitHub. Không dùng GitHub Actions. Dùng `workers.dev` trước, domain riêng sau.
+
+## Trạng thái và lệnh
+
+```ts
+type Entry = { id: string; videoId: string; title: string; singer: string }
+type RoomState = { version: number; current: Entry | null; upcoming: Entry[] }
+type Command =
+	| { type: "add"; videoId: string }
+	| { type: "rename"; name: string }
+	| { type: "remove"; entryId: string } // chỉ host
+	| { type: "finish"; entryId: string; reason: "ended" | "skipped" | "unplayable" } // chỉ host
+```
+
+- `Room` là nơi duy nhất giữ hàng đợi. Mỗi thay đổi gửi `RoomState` mới cho mọi máy trong phòng.
+- Hết bài, bỏ qua và video lỗi đều dùng `finish`. Server bỏ qua `finish` nếu `entryId` không phải bài đang hát, để không mất hai bài.
+- Mất mạng thì máy tự kết nối lại và nhận trạng thái mới nhất.
+- Mở hai host thì host mở sau được phát.
+
+## Vào phòng
+
+- Tạo phòng cần mật khẩu host. Mã QR chứa link có mã phòng.
+- Khách quét xong là thấy ngay ô tìm bài, không nhập mã, tên hay tài khoản.
+- App tự đặt tên "Khách N". Đổi tên là tùy chọn. Refresh vẫn là khách cũ.
+- Host có nút **Tạo phòng mới** để đổi mã QR và vô hiệu link cũ.
+
+## Tìm kiếm
+
+- Khách chỉ gõ tên bài. Server tự thêm "karaoke" nếu chưa có.
+- Chỉ giữ video có "karaoke" trong tiêu đề hoặc tên kênh.
+- Ẩn video không cho nhúng hoặc bị chặn ở quốc gia của host.
+- Video lỗi khi phát thật thì host tự qua bài, và server ẩn video đó khỏi các lần tìm sau.
+- Không giới hạn độ dài video.
+- Khách dán được link YouTube. Link dán không bị lọc theo chữ "karaoke", nhưng server vẫn kiểm tra video có phát được không.
+- Quota mặc định có thể chỉ khoảng 100 lượt tìm mỗi ngày. Vì vậy app chỉ tìm khi khách bấm Enter hoặc nút tìm, có cache, và giới hạn lượt tìm theo phòng.
+
+## Giao diện host
+
+- Thanh mỏng phía trên video hiện bài đang hát và 2-3 bài kế tiếp kèm tên người hát. Không đặt gì đè lên player YouTube.
+- Fullscreen cả trang, không phải riêng player. Nút tự ẩn sau 3 giây, di chuột thì hiện lại.
+- Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bỏ qua**, **Toàn màn hình**.
+- Bấm **Mã QR**: video thu nhỏ sang trái và vẫn phát, mã QR hiện bên phải và tự ẩn sau 30 giây.
+- Giữa hai bài: màn hình mời người hát kế tiếp với mã QR lớn, đếm ngược 10 giây rồi tự phát, có nút **Hát ngay**.
+- Chưa có bài: hiện mã QR lớn. Bài đầu tiên cần bấm **Bắt đầu** để trình duyệt cho phát tiếng.
+
+## Giao diện điện thoại
+
+Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn mấy bài trước lượt mình.
+
+## Phong cách
+
+Điện thoại, tablet và desktop theo phong cách của [jib.design](https://jib.design), trang trong hình mẫu. Chỉ mượn phong cách, không chép logo, tranh hay nội dung. Các số dưới đây đo trên trang thật ngày 2026-12-26.
+
+| Phần | Sáng | Tối |
+| --- | --- | --- |
+| Nền | `#fafafa` | `#121212` |
+| Chữ chính | đen 92% | trắng 93% |
+| Chữ phụ | đen 58% | trắng 60% |
+
+- Font Geist, có bộ chữ tiếng Việt. Chữ thường 15px, cao dòng 22px. Nhãn mục 13px, đậm 500.
+- Nhiều khoảng trống. Nội dung nằm trong một cột hẹp, khoảng 400px trên desktop và lề 16px trên điện thoại.
+- Khung vuông góc, viền mảnh 1px, không đổ bóng.
+- Mỗi màn hình có một nút chính bo tròn màu đậm. Các nút khác là chữ hoặc viền mảnh.
+- Có nút đổi sáng và tối. Mặc định theo máy.
+
+## Ngôn ngữ
+
+- Host và điện thoại đều có tiếng Việt, Anh và Đức. Mỗi máy chọn riêng.
+- Mặc định theo trình duyệt. Ngôn ngữ khác thì dùng tiếng Anh.
+- Tên bài hát giữ nguyên. Server chỉ trả mã lỗi, web tự dịch.
+
+## Chưa làm
+
+- Lịch sử hát và đồng bộ NAS Synology: sau MVP.
+- Đăng nhập YouTube trong app: không làm. Ai có Premium thì đăng nhập YouTube trong trình duyệt của host.
+
+## Thứ tự làm
+
+1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả.
+2. Room, hàng đợi, mã QR, bỏ qua và xóa bài.
+3. Tìm kiếm YouTube.
+4. Hoàn thiện giao diện và ba ngôn ngữ.
+5. Hướng dẫn deploy lên Cloudflare.
+
+Mỗi bước có test cho phần logic, được chạy thử thật, rồi mới commit. Hỏi trước khi push.
+
+## Ghi chú kỹ thuật
+
+- Yarn dùng `nodeLinker: node-modules`. Turbopack không tìm thấy Next.js khi Yarn dùng PnP.
+- `cacheComponents` và `partialPrefetching` phải tắt. Next.js 16.5 chưa hỗ trợ hai tùy chọn này với `output: "export"`.
