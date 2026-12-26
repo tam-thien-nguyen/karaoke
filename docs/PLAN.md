@@ -45,6 +45,7 @@ type Command =
 ## Tìm kiếm
 
 - Khách chỉ gõ tên bài. Server tự thêm "karaoke" nếu chưa có.
+- Server gửi chữ khách gõ nguyên văn cho YouTube. Ngôn ngữ giao diện không ảnh hưởng đến kết quả tìm: không dịch chữ tìm, không lọc theo ngôn ngữ. Khách để giao diện tiếng Đức vẫn gõ tên bài tiếng Việt và ngược lại.
 - Chỉ giữ video có "karaoke" trong tiêu đề hoặc tên kênh.
 - Ẩn video không cho nhúng hoặc bị chặn ở quốc gia của host.
 - Video lỗi khi phát thật thì host tự qua bài, và server ẩn video đó khỏi các lần tìm sau.
@@ -85,7 +86,8 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 
 - Host và điện thoại đều có tiếng Việt, Anh và Đức. Mỗi máy chọn riêng.
 - Mặc định theo trình duyệt. Ngôn ngữ khác thì dùng tiếng Anh.
-- Tên bài hát giữ nguyên. Server chỉ trả mã lỗi, web tự dịch.
+- Chỉ giao diện được dịch. Tên bài hát và chữ tìm kiếm giữ nguyên.
+- Server chỉ trả mã lỗi, web tự dịch.
 
 ## Chưa làm
 
@@ -106,3 +108,7 @@ Mỗi bước có test cho phần logic, được chạy thử thật, rồi m�
 
 - Yarn dùng `nodeLinker: node-modules`. Turbopack không tìm thấy Next.js khi Yarn dùng PnP.
 - `cacheComponents` và `partialPrefetching` phải tắt. Next.js 16.5 chưa hỗ trợ hai tùy chọn này với `output: "export"`.
+- YouTube báo lỗi 100, 101 hoặc 150 khi video bị xóa hoặc chặn nhúng. Server chỉ ẩn video khỏi các lần tìm sau với những lỗi này.
+- YouTube báo lỗi 5 cả khi luồng video đứt giữa bài. Host vẫn qua bài, nhưng server không ẩn video đó.
+- Ngày 2026-12-26, cả 9 video tìm được với từ khóa "Sing King" đều từ chối nhúng, nên kênh này có vẻ chặn nhúng. Các video thử của Party Tyme Karaoke và Zoom Karaoke cho nhúng.
+- Chrome do Playwright điều khiển bị YouTube ngắt video sau khoảng 55 giây. Khi thử tự động, dùng video ngắn hơn 50 giây. Chrome bình thường không bị.
