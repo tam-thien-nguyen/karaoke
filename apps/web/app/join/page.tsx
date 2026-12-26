@@ -167,18 +167,7 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
                     active: step !== null,
                     mark: isQueued && step !== "added" ? text.guest.queued : undefined,
                     onSelect: () => setPicked({ videoId, step: "chosen" }),
-                    children: step && (
-                      <div className="grid">
-                        {step !== "added" && (
-                          <Button primary disabled={step === "adding"} onClick={() => add(videoId)}>
-                            {step === "adding" ? text.guest.adding : `✓ ${text.guest.add}`}
-                          </Button>
-                        )}
-                        <p role="status" className="text-strong not-first:not-empty:mt-2">
-                          {step === "added" ? text.guest.added : picked?.error && text.errors[picked.error]}
-                        </p>
-                      </div>
-                    ),
+                    children: step && <AddSong step={step} error={picked?.error} onAdd={() => add(videoId)} />,
                   };
                 })}
               />
@@ -205,6 +194,23 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Below the song a guest has tapped. */
+function AddSong({ step, error, onAdd }: Pick<Picked, "step" | "error"> & { onAdd: () => void }) {
+  const text = useText();
+  return (
+    <div className="grid">
+      {step !== "added" && (
+        <Button primary disabled={step === "adding"} onClick={onAdd}>
+          {step === "adding" ? text.guest.adding : `✓ ${text.guest.add}`}
+        </Button>
+      )}
+      <p role="status" className="text-strong not-first:not-empty:mt-2">
+        {step === "added" ? text.guest.added : error && text.errors[error]}
+      </p>
+    </div>
   );
 }
 

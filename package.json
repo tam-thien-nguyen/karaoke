@@ -8,12 +8,14 @@
   "scripts": {
     "dev": "yarn workspaces foreach -Api --include '@karaoke/{web,worker}' run dev",
     "build": "yarn workspace @karaoke/web build",
-    "lint": "yarn workspace @karaoke/web lint",
+    "lint": "eslint",
     "typecheck": "yarn workspaces foreach -Ap run typecheck",
     "test": "vitest run",
     "start": "yarn build && yarn workspace @karaoke/worker start"
   },
   "devDependencies": {
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },

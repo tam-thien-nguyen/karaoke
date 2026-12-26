@@ -56,8 +56,6 @@ export function connectPlayer(
       if (next) player.loadVideoById(next.videoId);
       else player.stopVideo();
     },
-    currentTime: () => (ready ? player.getCurrentTime() : 0),
-    seekNearEnd: () => player.seekTo(Math.max(0, player.getDuration() - 10), true),
     destroy: () => player.destroy(),
   };
 }
@@ -76,7 +74,7 @@ function loadApi() {
   return api;
 }
 
-/** Plays `entry` in one player that stays mounted from song to song. */
+/** Plays `entry` in one player that stays mounted from song to song. The page puts the returned ref on an empty element. */
 export function useYouTubePlayer(entry: Entry | null, onFinished: OnFinished) {
   const container = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<ConnectedPlayer | null>(null);
@@ -105,5 +103,5 @@ export function useYouTubePlayer(entry: Entry | null, onFinished: OnFinished) {
     playEntry();
   }, [player, entryId]);
 
-  return { container, player };
+  return container;
 }

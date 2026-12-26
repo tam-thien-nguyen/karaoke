@@ -130,7 +130,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const panel = openPanel === "qr" && !isPlaying ? null : openPanel;
   const buttonsHidden = useIdle(isPlaying && !panel, BUTTON_SECONDS);
 
-  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) => {
+  const container = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) => {
     setFinished({ entryId, reason });
     if (reason === "unplayable" && current) setRefusedTitle(current.title);
   });

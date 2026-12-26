@@ -31,7 +31,6 @@ export const vi = {
   home: {
     subtitle: "Quét mã, chọn bài, rồi hát.",
     openHost: "Mở màn hình TV",
-    openAdTest: "Mở trang thử quảng cáo",
   },
   host: {
     signInTitle: "Mở phòng karaoke.",

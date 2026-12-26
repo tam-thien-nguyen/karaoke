@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useText } from "./language";
 
 /** Picks its words when shown, so it follows a change of language. */
-export type Feedback = { say: (text: Messages) => string; failed?: boolean };
+type Feedback = { say: (text: Messages) => string; failed?: boolean };
 
 /** State of a form with one text field. The field is cleared when `submit` has nothing to say. */
 export function useTextForm(submit: (value: string) => Promise<Feedback | null>, initialValue = "") {

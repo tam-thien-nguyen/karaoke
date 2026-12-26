@@ -5,7 +5,7 @@ import type { RoomSnapshot } from "./room";
 /** A song that is over on this screen, whether or not the room knows it yet. */
 export type Finished = { entryId: string; reason: FinishReason };
 
-export type HostPhase = "empty" | "invite" | "playing";
+type HostPhase = "empty" | "invite" | "playing";
 
 /** `startedIds` are the songs that need no invitation: started by hand, or next in line after a skip. */
 export function hostPhase({ current }: RoomState, startedIds: string[]): HostPhase {

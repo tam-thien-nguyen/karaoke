@@ -31,7 +31,6 @@ export const en: Messages = {
   home: {
     subtitle: "Scan, pick a song, sing.",
     openHost: "Open the TV screen",
-    openAdTest: "Open the ad test page",
   },
   host: {
     signInTitle: "Open a karaoke room.",

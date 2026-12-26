@@ -1199,8 +1199,6 @@ __metadata:
     "@types/react": "npm:^19"
     "@types/react-dom": "npm:^19"
     "@types/youtube": "npm:^0.3.0"
-    eslint: "npm:^10"
-    eslint-config-next: "npm:16.5.3"
     next: "npm:16.5.3"
     react: "npm:19.3.1"
     react-dom: "npm:19.3.1"
@@ -4148,6 +4146,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "karaoke@workspace:."
   dependencies:
+    eslint: "npm:^10"
+    eslint-config-next: "npm:16.5.3"
     vite: "npm:^8.4.6"
     vitest: "npm:^5.1.2"
   languageName: unknown

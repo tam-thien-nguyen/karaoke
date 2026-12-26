@@ -121,7 +121,6 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 - Chỉ giao diện được dịch. Tên bài hát và chữ tìm kiếm giữ nguyên.
 - Server chỉ trả mã lỗi, web tự dịch.
 - Bản dịch nằm trong `packages/shared/src/messages/`. Tiếng Việt viết trước. TypeScript báo lỗi nếu bản tiếng Anh hoặc tiếng Đức thiếu câu nào.
-- Trang thử quảng cáo chỉ có tiếng Việt, vì nó là công cụ của host.
 
 ## Chưa làm
 
@@ -130,7 +129,7 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 
 ## Thứ tự làm
 
-1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Thử lại trên `workers.dev` sau khi deploy, vì `localhost` có thể khác.
+1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Xem lại bằng app thật trên `workers.dev` sau khi deploy, vì `localhost` có thể khác. Trang thử đã bỏ sau bước 4.
 2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.**
 3. Tìm kiếm YouTube. **Xong ngày 2026-12-27.**
 4. Hoàn thiện giao diện và ba ngôn ngữ. **Xong ngày 2026-12-27.**
