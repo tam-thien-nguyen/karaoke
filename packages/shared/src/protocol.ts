@@ -26,6 +26,7 @@ export type ApiError = { error: ErrorCode };
 /**
  * `GET /api/rooms/:code/socket?as=host|guest`. The device token travels as the second
  * WebSocket subprotocol, because browsers cannot set headers and URLs end up in logs.
+ * A device token has 16 to 128 letters, digits, `_` or `-`.
  */
 export type Role = "host" | "guest";
 export const SOCKET_PROTOCOL = "karaoke";
