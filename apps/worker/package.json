@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "mkdir -p ../web/out && wrangler dev --env-file ../../.env",
+    "dev": "wrangler dev --assets dev-assets --env-file ../../.env",
     "start": "wrangler dev --ip 0.0.0.0 --env-file ../../.env",
     "typecheck": "wrangler types && tsc --noEmit"
   },
