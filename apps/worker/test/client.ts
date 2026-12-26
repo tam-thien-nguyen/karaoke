@@ -113,6 +113,13 @@ export async function connect(
   return device;
 }
 
+/** Connects a guest who gives a name first, as the web app asks for. */
+export async function join(code: string, name: string, token?: string): Promise<Device> {
+  const guest = await connect(code, "guest", token);
+  expect(await guest.run({ type: "rename", name })).toBeNull();
+  return guest;
+}
+
 /** Titles in playing order. */
 export function titles({ state }: Device): string[] {
   return state?.current ? [state.current, ...state.upcoming].map((entry) => entry.title) : [];

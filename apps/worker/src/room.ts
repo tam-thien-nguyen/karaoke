@@ -23,7 +23,7 @@ import { sameSecret } from "./secrets";
 
 const DEVICE_TOKEN = /^[\w-]{16,128}$/;
 
-/** Guest token to name. Guests are never forgotten, so a refresh keeps the name. */
+/** Guest token to name, for guests who have given one. They are never forgotten, so a refresh keeps the name. */
 type Guests = Map<string, string>;
 
 /**
@@ -104,14 +104,8 @@ export class Room extends DurableObject<Env> {
   }
 
   private connectGuest(socket: WebSocket, token: string): void {
-    const guests = this.guests;
-    let name = guests.get(token);
-    if (!name) {
-      name = newGuestName(guests);
-      this.kv.put("guests", guests.set(token, name));
-    }
     this.ctx.acceptWebSocket(socket, ["guest", token]);
-    send(socket, { type: "you", name });
+    send(socket, { type: "you", name: this.guests.get(token) ?? null });
     this.sendState([socket]);
   }
 
@@ -157,12 +151,12 @@ export class Room extends DurableObject<Env> {
   private rename(token: string, name: string): ErrorCode | null {
     const guests = this.guests;
     const oldName = guests.get(token);
-    if (!oldName || name === oldName) return null;
+    if (name === oldName) return null;
     const others = [...guests].filter(([other]) => other !== token).map(([, taken]) => taken);
     if (isTaken(name, others)) return "name_taken";
 
     this.kv.put("guests", guests.set(token, name));
-    this.update((state) => renameSinger(state, oldName, name));
+    if (oldName) this.update((state) => renameSinger(state, oldName, name));
     for (const socket of this.ctx.getWebSockets(token)) send(socket, { type: "you", name });
     return null;
   }
@@ -207,13 +201,6 @@ export class Room extends DurableObject<Env> {
 function countryOf(request: Request): string {
   const country = request.cf?.country;
   return typeof country === "string" && /^[A-Z]{2}$/.test(country) ? country : "";
-}
-
-function newGuestName(guests: Guests): string {
-  const names = [...guests.values()];
-  let number = guests.size + 1;
-  while (isTaken(`Khách ${number}`, names)) number++;
-  return `Khách ${number}`;
 }
 
 /** Vietnamese keyboards may send the same letter as one character or as a letter plus accents. */

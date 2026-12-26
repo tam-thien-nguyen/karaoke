@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { MAX_QUERY_LENGTH, type Song } from "@karaoke/shared";
 import { beforeEach, expect, test, vi } from "vitest";
 import { DAILY_SEARCHES, ROOM_SEARCHES } from "../src/search";
-import { connect, openRoom, search, titles } from "./client";
+import { connect, join, openRoom, search, titles } from "./client";
 import { fakeYouTube, refusal } from "./youtube";
 
 const SONG_A = "song-aaaaaa";
@@ -24,7 +24,7 @@ beforeEach(async () => {
 async function party(country?: string) {
   const { code, hostToken } = await openRoom();
   const host = await connect(code, "host", hostToken, country);
-  const guest = await connect(code, "guest");
+  const guest = await join(code, "Lan");
   /** Resolves with the ids of the songs found, or with the error. */
   const find = async (songName: string) => {
     const response = await search(code, guest.token, songName);
@@ -221,13 +221,15 @@ test("without an API key a guest reads that the server has none", async () => {
   expect(youtube.requests).toEqual([]);
 });
 
-test("only guests of the room can search", async () => {
+test("only guests of the room who have a name can search", async () => {
   const { code, hostToken } = await party();
-  const stranger = await connect((await openRoom()).code, "guest");
+  const stranger = await join((await openRoom()).code, "Minh");
+  const nameless = await connect(code, "guest");
   const attempts = [
     search(code, "", "yesterday"),
     search(code, hostToken, "yesterday"),
     search(code, stranger.token, "yesterday"),
+    search(code, nameless.token, "yesterday"),
     search("NOSUCHRM", stranger.token, "yesterday"),
   ];
   for (const response of await Promise.all(attempts)) {

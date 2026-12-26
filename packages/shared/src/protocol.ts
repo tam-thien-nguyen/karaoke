@@ -2,7 +2,7 @@ import type { FinishReason, RoomState } from "./room";
 
 export type Command =
   | { type: "add"; videoId: string }
-  | { type: "rename"; name: string }
+  | { type: "rename"; name: string } // also gives a new guest the first name
   | { type: "remove"; entryId: string } // host only
   | { type: "finish"; entryId: string; reason: FinishReason }; // host only
 
@@ -43,7 +43,7 @@ export type ClientMessage = { id: number; command: Command };
 
 export type ServerMessage =
   | { type: "state"; state: RoomState }
-  | { type: "you"; name: string } // guests only
+  | { type: "you"; name: string | null } // guests only, null until they have a name
   | { type: "reply"; id: number; error: ErrorCode | null };
 
 /** Close codes after which the client must not reconnect on its own. */

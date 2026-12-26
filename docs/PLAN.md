@@ -46,8 +46,10 @@ Các quyết định khi làm bước 2:
 ## Vào phòng
 
 - Tạo phòng cần mật khẩu host. Mã QR chứa link có mã phòng.
-- Khách quét xong là thấy ngay ô tìm bài, không nhập mã, tên hay tài khoản.
-- App tự đặt tên "Khách N". Đổi tên là tùy chọn. Refresh vẫn là khách cũ.
+- Khách quét xong thì app hỏi tên trước, rồi mới hiện ô tìm bài. Khách không nhập mã phòng hay tài khoản.
+- Trong một phòng không có hai người trùng tên. Refresh vẫn là khách cũ và không bị hỏi lại.
+- Khách đổi tên được bất cứ lúc nào. Bài đang chờ cũng đổi theo tên mới.
+- Điện thoại nhớ tên dùng lần trước và điền sẵn khi vào phòng khác.
 - Host có nút **Tạo phòng mới** để đổi mã QR và vô hiệu link cũ.
 
 ## Tìm kiếm

@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, vi as text, type Song } from "@karaoke/shared";
+import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, vi as text, type Command, type FailureCode, type Song } from "@karaoke/shared";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/Button";
@@ -12,7 +12,7 @@ import { searchSongs } from "@/lib/api";
 import { formatDuration } from "@/lib/duration";
 import { useTextForm } from "@/lib/form";
 import { useRoom } from "@/lib/room";
-import { useGuestToken } from "@/lib/session";
+import { lastGuestName, saveGuestName, useGuestToken } from "@/lib/session";
 
 type Tab = "find" | "queue";
 
@@ -64,25 +64,50 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
     });
   }
 
-  const nameForm = useTextForm(async (newName) => {
-    const error = await send({ type: "rename", name: newName });
-    if (error) return { text: text.errors[error], failed: true };
-    setRenaming(false);
-    return null;
-  });
-
   if (room.status === "closed") {
     return <Heading title={text.closed[room.reason]} subtitle={text.guest.closedHint} />;
   }
 
-  const queue = state?.current ? [state.current, ...state.upcoming] : [];
+  if (!state) return <Heading title={text.guest.title} subtitle={text.connection.connecting} />;
+  if (!name) {
+    return (
+      <>
+        <Heading title={text.guest.askName} subtitle={text.guest.askNameHint} />
+        <NameForm
+          send={send}
+          primary
+          initialName={lastGuestName()}
+          label={text.guest.yourName}
+          submitLabel={text.guest.enter}
+        />
+      </>
+    );
+  }
+
+  const queue = state.current ? [state.current, ...state.upcoming] : [];
 
   return (
     <>
-      <div className="space-y-2">
-        <Heading title={text.guest.title} subtitle={name ? text.guest.name(name) : text.connection.connecting} />
+      <div className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <Heading title={text.guest.title} subtitle={text.guest.name(name)} />
+          <div className="shrink-0">
+            <Button aria-expanded={renaming} onClick={() => setRenaming(!renaming)}>
+              {renaming ? text.guest.cancelRename : text.guest.rename}
+            </Button>
+          </div>
+        </div>
+        {renaming && (
+          <NameForm
+            send={send}
+            initialName={name}
+            label={text.guest.newName}
+            submitLabel={text.guest.saveName}
+            onSaved={() => setRenaming(false)}
+          />
+        )}
         <p role="status" className="text-strong">
-          {state && room.status === "connecting" && text.connection.reconnecting}
+          {room.status === "connecting" && text.connection.reconnecting}
         </p>
       </div>
 
@@ -137,46 +162,56 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
             )}
           </>
         ) : (
-          state && (
-            <>
-              <p role="status" className="text-strong">
-                {turnText(songsUntil(state, name ?? ""))}
-              </p>
-              <SongList
-                title={text.guest.queueTitle}
-                label={text.songCount(queue.length)}
-                emptyText={text.guest.queueEmpty}
-                songs={queue.map(({ id, title, singer }) => ({
-                  id,
-                  title,
-                  detail: singer,
-                  active: id === state.current?.id,
-                  mark: singer === name ? text.guest.mine : undefined,
-                }))}
-              />
-            </>
-          )
+          <>
+            <p role="status" className="text-strong">
+              {turnText(songsUntil(state, name))}
+            </p>
+            <SongList
+              title={text.guest.queueTitle}
+              label={text.songCount(queue.length)}
+              emptyText={text.guest.queueEmpty}
+              songs={queue.map(({ id, title, singer }) => ({
+                id,
+                title,
+                detail: singer,
+                active: id === state.current?.id,
+                mark: singer === name ? text.guest.mine : undefined,
+              }))}
+            />
+          </>
         )}
       </div>
-
-      {name && (
-        <div className="space-y-4 border-t border-line pt-4">
-          <Button aria-expanded={renaming} onClick={() => setRenaming(!renaming)}>
-            {renaming ? text.guest.cancelRename : text.guest.rename}
-          </Button>
-          {renaming && (
-            <TextForm
-              {...nameForm}
-              autoComplete="nickname"
-              maxLength={MAX_NAME_LENGTH}
-              label={text.guest.newName}
-              placeholder={name}
-              submitLabel={text.guest.saveName}
-            />
-          )}
-        </div>
-      )}
     </>
+  );
+}
+
+type NameFormProps = {
+  send: (command: Command) => Promise<FailureCode | null>;
+  initialName: string;
+  label: string;
+  submitLabel: string;
+  primary?: boolean;
+  onSaved?: () => void;
+};
+
+function NameForm({ send, initialName, label, submitLabel, primary, onSaved }: NameFormProps) {
+  const form = useTextForm(async (name) => {
+    const error = await send({ type: "rename", name });
+    if (error) return { text: text.errors[error], failed: true };
+    saveGuestName(name.trim());
+    onSaved?.();
+    return null;
+  }, initialName);
+
+  return (
+    <TextForm
+      {...form}
+      primary={primary}
+      autoComplete="nickname"
+      maxLength={MAX_NAME_LENGTH}
+      label={label}
+      submitLabel={submitLabel}
+    />
   );
 }
 

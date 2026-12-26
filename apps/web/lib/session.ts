@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react";
 
 const HOST_KEY = "karaoke.host";
 const GUEST_KEY = "karaoke.guest";
+const GUEST_NAME_KEY = "karaoke.guestName";
 
 const listeners = new Set<() => void>();
 
@@ -42,3 +43,7 @@ function guestToken(): string {
 export function useGuestToken(): string | null {
   return useSyncExternalStore(subscribe, guestToken, () => null);
 }
+
+/** The name this guest used last, offered again in the next room. */
+export const lastGuestName = () => localStorage.getItem(GUEST_NAME_KEY) ?? "";
+export const saveGuestName = (name: string) => localStorage.setItem(GUEST_NAME_KEY, name);

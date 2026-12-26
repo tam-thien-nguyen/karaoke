@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers";
 import { CLOSE_CODES, MAX_UPCOMING, PING, PONG } from "@karaoke/shared";
 import { beforeEach, expect, test, vi } from "vitest";
 import { Search } from "../src/search";
-import { connect, openRoom, post, search, singers, titles, type Device } from "./client";
+import { connect, join, openRoom, post, search, singers, titles, type Device } from "./client";
 import { fakeYouTube } from "./youtube";
 
 const SONG_A = "song-aaaaaa";
@@ -23,8 +23,8 @@ const remove = (device: Device, entryId: string) => device.run({ type: "remove",
 async function party() {
   const { code, hostToken } = await openRoom();
   const host = await connect(code, "host", hostToken);
-  const guest1 = await connect(code, "guest");
-  const guest2 = await connect(code, "guest");
+  const guest1 = await join(code, "Lan");
+  const guest2 = await join(code, "Minh");
   expect((await search(code, guest1.token, "song")).status).toBe(200);
   return { code, hostToken, host, guest1, guest2 };
 }
@@ -51,7 +51,7 @@ test("songs from two guests play in the order they were added, and everyone sees
 
   for (const device of [host, guest1, guest2]) {
     await vi.waitFor(() => expect(titles(device)).toEqual([SONG_A, SONG_B, SONG_C]));
-    expect(singers(device)).toEqual(["Khách 1", "Khách 2", "Khách 1"]);
+    expect(singers(device)).toEqual(["Lan", "Minh", "Lan"]);
   }
 
   expect(await skip(host, host.state!.current!.id)).toBeNull();
@@ -97,12 +97,13 @@ test("every message with an id gets one reply, also when its command is invalid"
   guest1.socket.send(JSON.stringify({ command: { type: "add", videoId: SONG_A } }));
   guest1.socket.send(JSON.stringify({ id: 50, command: { type: "clear" } }));
   guest1.socket.send(JSON.stringify({ id: 51, command: { type: "add", videoId: SONG_B } }));
-  await vi.waitFor(() => expect(guest1.replies.length).toBe(2));
+  await vi.waitFor(() => expect(guest1.replies.length).toBe(3));
   await add(guest1, SONG_C);
   expect(guest1.replies).toEqual([
+    { type: "reply", id: 1, error: null },
     { type: "reply", id: 50, error: "invalid_command" },
     { type: "reply", id: 51, error: null },
-    { type: "reply", id: 1, error: null },
+    { type: "reply", id: 2, error: null },
   ]);
   expect(titles(guest1)).toEqual([SONG_B, SONG_C]);
 });
@@ -119,14 +120,22 @@ test("the server answers when a device closes its socket", async () => {
   await vi.waitFor(() => expect(guest1.closeCode).not.toBeNull());
 });
 
-test("a guest keeps the name after a refresh, and a new guest gets the next one", async () => {
+test("a new guest has no name and adds nothing until giving one", async () => {
+  const { code, host } = await party();
+  const guest = await connect(code, "guest");
+  expect(guest.name).toBeNull();
+  expect(await add(guest, SONG_A)).toBe("not_allowed");
+  expect(await rename(guest, "Bích")).toBeNull();
+  expect(guest.name).toBe("Bích");
+  expect(await add(guest, SONG_A)).toBeNull();
+  await vi.waitFor(() => expect(singers(host)).toEqual(["Bích"]));
+});
+
+test("a guest keeps the name after a refresh", async () => {
   const { code } = await openRoom();
-  const token = crypto.randomUUID();
-  const before = await connect(code, "guest", token);
-  expect(before.name).toBe("Khách 1");
+  const before = await join(code, "Lan");
   before.socket.close();
-  expect((await connect(code, "guest", token)).name).toBe("Khách 1");
-  expect((await connect(code, "guest")).name).toBe("Khách 2");
+  expect((await connect(code, "guest", before.token)).name).toBe("Lan");
 });
 
 test("names are unique in the room", async () => {
@@ -134,27 +143,27 @@ test("names are unique in the room", async () => {
   expect(await rename(guest1, "Bích")).toBeNull();
   expect(await rename(guest2, "bÍCH")).toBe("name_taken");
   expect(await rename(guest2, "Bích".normalize("NFD"))).toBe("name_taken");
-  expect(guest2.name).toBe("Khách 2");
+  expect(guest2.name).toBe("Minh");
   expect(await rename(guest1, "Bích")).toBeNull();
   expect(await rename(guest1, "BÍCH")).toBeNull();
   expect(guest1.name).toBe("BÍCH");
 
-  expect(await rename(guest1, "khách 3")).toBeNull();
-  expect((await connect(code, "guest")).name).toBe("Khách 4");
+  const guest3 = await connect(code, "guest");
+  expect(await rename(guest3, "minh")).toBe("name_taken");
+  expect(guest3.name).toBeNull();
 });
 
 test("a new name shows on queued songs and on every tab of that guest", async () => {
   const { code, host, guest2 } = await party();
-  const token = crypto.randomUUID();
-  const phone = await connect(code, "guest", token);
-  const tab = await connect(code, "guest", token);
+  const phone = await join(code, "Bích");
+  const tab = await connect(code, "guest", phone.token);
   await add(phone, SONG_A);
   await add(guest2, SONG_B);
   await add(phone, SONG_C);
-  expect(await rename(phone, "Lan")).toBeNull();
-  await vi.waitFor(() => expect(singers(host)).toEqual(["Lan", "Khách 2", "Lan"]));
-  await vi.waitFor(() => expect(tab.name).toBe("Lan"));
-  expect(guest2.name).toBe("Khách 2");
+  expect(await rename(phone, "Chị Bích")).toBeNull();
+  await vi.waitFor(() => expect(singers(host)).toEqual(["Chị Bích", "Minh", "Chị Bích"]));
+  await vi.waitFor(() => expect(tab.name).toBe("Chị Bích"));
+  expect(guest2.name).toBe("Minh");
 });
 
 test("a rename while a song is being added counts for that song", async () => {
@@ -162,10 +171,10 @@ test("a rename while a song is being added counts for that song", async () => {
   const lookup = holdNextLookup();
   const added = add(guest1, SONG_A);
   await lookup.started();
-  expect(await rename(guest1, "Lan")).toBeNull();
+  expect(await rename(guest1, "Chị Lan")).toBeNull();
   lookup.release();
   expect(await added).toBeNull();
-  expect(singers(guest1)).toEqual(["Lan"]);
+  expect(singers(guest1)).toEqual(["Chị Lan"]);
 });
 
 test("the newest host replaces the one before", async () => {
@@ -244,14 +253,13 @@ test("a room code works in lower case", async () => {
 
 test("the room and its sockets survive an eviction", async () => {
   const { code, host, guest1, guest2 } = await party();
-  await rename(guest1, "Lan");
   await add(guest1, SONG_A);
   await add(guest2, SONG_B);
   await evictDurableObject(env.ROOM.getByName(code));
 
   expect(await add(guest1, SONG_C)).toBeNull();
   await vi.waitFor(() => expect(titles(host)).toEqual([SONG_A, SONG_B, SONG_C]));
-  expect(singers(host)).toEqual(["Lan", "Khách 2", "Lan"]);
+  expect(singers(host)).toEqual(["Lan", "Minh", "Lan"]);
   expect(await skip(host, host.state!.current!.id)).toBeNull();
   await vi.waitFor(() => expect(titles(guest2)).toEqual([SONG_B, SONG_C]));
 });
