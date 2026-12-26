@@ -8,14 +8,14 @@ Thiết kế và thứ tự làm nằm trong [docs/PLAN.md](docs/PLAN.md).
 
 Cần Node.js 24.15 trở lên và Yarn 4.
 
-1. Cài đặt và tạo file chứa mật khẩu host. Git bỏ qua file này.
+1. Cài đặt và tạo file `.env` ở thư mục gốc. Mọi mật khẩu và key nằm trong file này, và git bỏ qua nó.
 
    ```bash
    yarn install
-   cp apps/worker/.dev.vars.example apps/worker/.dev.vars
+   cp .env.example .env
    ```
 
-2. Mở `apps/worker/.dev.vars` và điền mật khẩu sau `HOST_PASSWORD=`.
+2. Mở `.env` và điền mật khẩu sau `HOST_PASSWORD=`. Đừng điền vào `.env.example`, vì file đó lên GitHub.
 3. Chạy app giống như khi đã deploy.
 
    ```bash

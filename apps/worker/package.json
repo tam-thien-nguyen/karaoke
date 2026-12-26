@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "mkdir -p ../web/out && wrangler dev",
-    "start": "wrangler dev --ip 0.0.0.0",
+    "dev": "mkdir -p ../web/out && wrangler dev --env-file ../../.env",
+    "start": "wrangler dev --ip 0.0.0.0 --env-file ../../.env",
     "typecheck": "wrangler types && tsc --noEmit"
   },
   "dependencies": {

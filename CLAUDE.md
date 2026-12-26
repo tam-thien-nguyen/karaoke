@@ -17,6 +17,7 @@ Host phát video karaoke YouTube trên TV. Khách quét mã QR và thêm bài t�
 ## Bảo mật
 
 - Repo đang public. Không commit key, mật khẩu hay file `.env`, `.dev.vars`.
+- Mọi mật khẩu và key trên máy nằm trong một file `.env` ở thư mục gốc. `.env.example` chỉ có tên biến, không có giá trị.
 - Khi cần YouTube API key hay mật khẩu, chỉ cho người dùng chỗ nhập. Không bảo họ dán vào chat.
 
 ## Quy trình
