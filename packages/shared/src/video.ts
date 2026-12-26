@@ -8,8 +8,14 @@ export function isVideoId(value: unknown): value is string {
 /** Finds the video in a pasted YouTube link. Returns null when the text is not such a link. */
 export function videoIdFromLink(text: string): string | null {
   const link = text.trim();
-  const url = URL.parse(/^https?:\/\//i.test(link) ? link : `https://${link}`);
-  if (!url || !HOSTS.has(url.hostname)) return null;
+  // Not `URL.parse`, which iPhones before iOS 18 do not have.
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(link) ? link : `https://${link}`);
+  } catch {
+    return null;
+  }
+  if (!HOSTS.has(url.hostname)) return null;
   const [first, second] = url.pathname.split("/").filter(Boolean);
   const id =
     url.hostname === "youtu.be"

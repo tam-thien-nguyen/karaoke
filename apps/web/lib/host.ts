@@ -1,0 +1,42 @@
+import type { FinishReason, RoomState } from "@karaoke/shared";
+import { useEffect, useEffectEvent, useState } from "react";
+import type { RoomSnapshot } from "./room";
+
+/** A song that is over on this screen, whether or not the room knows it yet. */
+export type Finished = { entryId: string; reason: FinishReason };
+
+export type HostPhase = "empty" | "invite" | "playing";
+
+export function hostPhase({ current }: RoomState, startedId: string | null): HostPhase {
+  if (!current) return "empty";
+  return current.id === startedId ? "playing" : "invite";
+}
+
+/** Stays true until the room has moved on, so a finish that got lost goes out again after a reconnect. */
+export function isFinishDue(room: RoomSnapshot, finished: Finished | null): boolean {
+  return room.status === "open" && finished !== null && room.state?.current?.id === finished.entryId;
+}
+
+/** Counts down once per `id` and returns the seconds left. Counts nothing while `id` is null. */
+export function useCountdown(id: string | null, seconds: number, onDone: () => void) {
+  const [left, setLeft] = useState(seconds);
+  const done = useEffectEvent(onDone);
+
+  useEffect(() => {
+    if (id === null) return;
+    const endsAt = Date.now() + seconds * 1000;
+    const timer = setInterval(() => {
+      const next = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+      setLeft(next);
+      if (next > 0) return;
+      clearInterval(timer);
+      done();
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+      setLeft(seconds);
+    };
+  }, [id, seconds]);
+
+  return left;
+}

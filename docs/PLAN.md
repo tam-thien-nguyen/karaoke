@@ -112,7 +112,7 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 ## Thứ tự làm
 
 1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Thử lại trên `workers.dev` sau khi deploy, vì `localhost` có thể khác.
-2. Room, hàng đợi, mã QR, bỏ qua và xóa bài.
+2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.** Khách thêm bài bằng link YouTube cho đến khi có bước 3.
 3. Tìm kiếm YouTube.
 4. Hoàn thiện giao diện và ba ngôn ngữ.
 5. Hướng dẫn deploy lên Cloudflare.

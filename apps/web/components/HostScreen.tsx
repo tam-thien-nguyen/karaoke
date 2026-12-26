@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+import { Heading } from "./Heading";
+import { QrCode } from "./QrCode";
+
+type HostScreenProps = {
+  title: string;
+  subtitle: string;
+  qr?: { link: string; label: string };
+  children?: ReactNode;
+};
+
+/** What the host shows instead of the video. */
+export function HostScreen({ title, subtitle, qr, children }: HostScreenProps) {
+  return (
+    <section className="@container-size min-h-0 min-w-0 flex-1 overflow-y-auto">
+      <div className="flex min-h-full flex-col items-center justify-center gap-8 lg:flex-row lg:gap-[6cqw]">
+        <div className="max-w-full min-w-0 space-y-6 lg:max-w-[45cqw]">
+          <Heading large title={title} subtitle={subtitle} />
+          {children}
+        </div>
+        {qr && (
+          <div className="w-[min(100cqw,50cqh)] shrink-0 lg:w-[min(42cqw,80cqh)]">
+            <QrCode {...qr} />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,271 @@
+"use client";
+
+import { vi as text, type CloseReason, type HostSession } from "@karaoke/shared";
+import { useEffect, useEffectEvent, useState } from "react";
+import { Button } from "@/components/Button";
+import { Heading } from "@/components/Heading";
+import { HostScreen } from "@/components/HostScreen";
+import { NowPlaying } from "@/components/NowPlaying";
+import { Panel } from "@/components/Panel";
+import { QrCode } from "@/components/QrCode";
+import { SongList } from "@/components/SongList";
+import { TextForm } from "@/components/TextForm";
+import { createRoom, replaceRoom } from "@/lib/api";
+import { useTextForm } from "@/lib/form";
+import { hostPhase, isFinishDue, useCountdown, type Finished } from "@/lib/host";
+import { useRoom } from "@/lib/room";
+import { saveHostSession, useHostSession } from "@/lib/session";
+import { useYouTubePlayer } from "@/lib/youtube";
+
+const INVITE_SECONDS = 10;
+const QR_SECONDS = 30;
+
+type SidePanel = "qr" | "list" | "newRoom";
+
+export default function HostPage() {
+  const session = useHostSession();
+  const [lostReason, setLostReason] = useState<CloseReason | null>(null);
+  const [soundAllowed, setSoundAllowed] = useState(false);
+
+  if (session === undefined) return null;
+  if (session === null) return <SignIn reason={lostReason} />;
+  return (
+    <HostRoom
+      key={session.code}
+      session={session}
+      soundAllowed={soundAllowed}
+      onAllowSound={() => setSoundAllowed(true)}
+      onLost={(reason) => {
+        setLostReason(reason);
+        saveHostSession(null);
+      }}
+    />
+  );
+}
+
+function SignIn({ reason }: { reason: CloseReason | null }) {
+  const form = useTextForm(async (password) => {
+    const result = await createRoom(password);
+    if ("error" in result) return { text: text.errors[result.error], failed: true };
+    saveHostSession(result);
+    return null;
+  });
+
+  return (
+    <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
+      <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} />
+      {reason && (
+        <p role="status" className="text-strong">
+          {text.closed[reason]}
+        </p>
+      )}
+      <TextForm
+        {...form}
+        primary
+        type="password"
+        autoComplete="current-password"
+        label={text.host.password}
+        submitLabel={form.busy ? text.host.openingRoom : text.host.openRoom}
+      />
+    </main>
+  );
+}
+
+type HostRoomProps = {
+  session: HostSession;
+  soundAllowed: boolean;
+  onAllowSound: () => void;
+  onLost: (reason: CloseReason) => void;
+};
+
+function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps) {
+  const { room, send, connect } = useRoom(session.code, "host", session.hostToken);
+  const [startedId, setStartedId] = useState<string | null>(null);
+  const [finished, setFinished] = useState<Finished | null>(null);
+  const [openPanel, setOpenPanel] = useState<SidePanel | null>(null);
+  const [replacing, setReplacing] = useState(false);
+  const [panelError, setPanelError] = useState("");
+
+  const state = room.status === "closed" ? null : room.state;
+  const current = state?.current ?? null;
+  const upcoming = state?.upcoming ?? [];
+  const phase = state && hostPhase(state, startedId);
+  const isPlaying = phase === "playing";
+  const isOver = current !== null && current.id === finished?.entryId;
+
+  // The other screens already show the code.
+  const panel = openPanel === "qr" && !isPlaying ? null : openPanel;
+
+  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, {
+    onEnded: (entryId) => setFinished({ entryId, reason: "ended" }),
+    onUnplayable: (entryId) => setFinished({ entryId, reason: "unplayable" }),
+  });
+
+  const finishDue = isFinishDue(room, finished);
+  const sendFinish = useEffectEvent(() => finished && send({ type: "finish", ...finished }));
+  useEffect(() => {
+    if (finishDue) void sendFinish();
+  }, [finishDue]);
+
+  // Creating a new room closes this one, sometimes before the answer with the new session arrives.
+  const lostReason =
+    room.status === "closed" && room.reason !== "host_replaced" && !replacing ? room.reason : null;
+  const reportLost = useEffectEvent(onLost);
+  useEffect(() => {
+    if (lostReason) reportLost(lostReason);
+  }, [lostReason]);
+
+  const countsDown = phase === "invite" && soundAllowed && !isOver;
+  const startsIn = useCountdown(countsDown && current ? current.id : null, INVITE_SECONDS, startSong);
+  const qrHidesIn = useCountdown(openPanel === "qr" ? openPanel : null, QR_SECONDS, () => setOpenPanel(null));
+
+  function startSong() {
+    onAllowSound();
+    setStartedId(current?.id ?? null);
+  }
+
+  function toggle(next: SidePanel) {
+    setPanelError("");
+    setOpenPanel(panel === next ? null : next);
+  }
+
+  async function remove(entryId: string) {
+    const error = await send({ type: "remove", entryId });
+    setPanelError(error ? text.errors[error] : "");
+  }
+
+  async function openNewRoom() {
+    setReplacing(true);
+    setPanelError("");
+    const result = await replaceRoom(session);
+    if (!("error" in result)) return saveHostSession(result);
+    setPanelError(text.errors[result.error]);
+    setReplacing(false);
+  }
+
+  const qr = { link: `${location.origin}/join?room=${session.code}`, label: text.host.qrLabel };
+
+  return (
+    <main className="flex h-dvh flex-col gap-4 p-4">
+      <header className="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-center">
+        {isPlaying && current ? (
+          <NowPlaying
+            current={current}
+            next={upcoming.slice(0, 3)}
+            currentLabel={text.host.now}
+            nextLabel={text.host.next}
+          />
+        ) : (
+          <p className="label flex-1 tracking-wider">{text.host.room(session.code)}</p>
+        )}
+        <p role="status" className="text-strong">
+          {state && room.status === "connecting" && text.connection.reconnecting}
+        </p>
+        {state && (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {isPlaying && (
+              <Button aria-expanded={panel === "qr"} onClick={() => toggle("qr")}>
+                {text.host.showQr}
+              </Button>
+            )}
+            {current && (
+              <>
+                <Button aria-expanded={panel === "list"} onClick={() => toggle("list")}>
+                  {text.host.list}
+                </Button>
+                <Button disabled={isOver} onClick={() => setFinished({ entryId: current.id, reason: "skipped" })}>
+                  {text.host.skip}
+                </Button>
+              </>
+            )}
+            <Button aria-expanded={panel === "newRoom"} onClick={() => toggle("newRoom")}>
+              {text.host.newRoom}
+            </Button>
+          </div>
+        )}
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
+        {/* The player has to stay mounted, so between songs it is only hidden. */}
+        <div
+          className={
+            isPlaying
+              ? `@container-size flex min-h-0 min-w-0 flex-1 justify-center lg:items-center ${
+                  panel ? "max-lg:aspect-video max-lg:flex-none" : ""
+                }`
+              : "hidden"
+          }
+        >
+          <div ref={container} className="aspect-video h-fit w-[min(100cqw,calc(100cqh*16/9))] bg-surface" />
+        </div>
+
+        {phase === "empty" && (
+          <HostScreen title={text.host.emptyTitle} subtitle={text.host.emptySubtitle} qr={qr} />
+        )}
+        {phase === "invite" && current && (
+          <HostScreen title={text.host.inviteTitle(current.singer)} subtitle={current.title} qr={qr}>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button primary large disabled={isOver} onClick={startSong}>
+                {soundAllowed ? text.host.singNow : text.host.start}
+              </Button>
+              <p className="2xl:text-xl">{soundAllowed ? text.host.startsIn(startsIn) : text.host.startHint}</p>
+            </div>
+          </HostScreen>
+        )}
+        {room.status === "closed" && room.reason === "host_replaced" && (
+          <HostScreen title={text.closed.host_replaced} subtitle={text.host.replacedSubtitle}>
+            <Button primary large onClick={connect}>
+              {text.host.playHere}
+            </Button>
+          </HostScreen>
+        )}
+        {room.status === "connecting" && !state && <p role="status">{text.connection.connecting}</p>}
+
+        {state && panel && (
+          <aside className="min-h-0 flex-1 space-y-3 overflow-y-auto lg:w-[30%] lg:flex-none">
+            {panel === "qr" && (
+              <Panel title={text.host.scanToAdd} label={text.host.hidesIn(qrHidesIn)}>
+                <div className="p-4">
+                  <div className="mx-auto max-lg:max-w-[30dvh]">
+                    <QrCode {...qr} />
+                  </div>
+                </div>
+              </Panel>
+            )}
+            {panel === "list" && (
+              <SongList
+                title={text.host.list}
+                label={text.songCount(upcoming.length)}
+                songs={upcoming}
+                emptyText={text.host.listEmpty}
+                action={(song) => (
+                  <Button aria-label={text.host.removeSong(song.title)} onClick={() => remove(song.id)}>
+                    {text.host.remove}
+                  </Button>
+                )}
+              />
+            )}
+            {panel === "newRoom" && (
+              <Panel title={text.host.newRoomQuestion}>
+                <div className="space-y-4 p-4">
+                  <p>{text.host.newRoomWarning}</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button disabled={replacing} onClick={openNewRoom}>
+                      {replacing ? text.host.creatingRoom : text.host.newRoom}
+                    </Button>
+                    <Button disabled={replacing} onClick={() => setOpenPanel(null)}>
+                      {text.host.keepRoom}
+                    </Button>
+                  </div>
+                </div>
+              </Panel>
+            )}
+            <p role="status" className="text-strong">
+              {panelError}
+            </p>
+          </aside>
+        )}
+      </div>
+    </main>
+  );
+}

@@ -3,12 +3,7 @@ import type { CloseReason, ErrorCode } from "./protocol";
 /** `offline` comes from the web app itself, when there is no connection to send on. */
 export type FailureCode = ErrorCode | "offline";
 
-type Messages = {
-  errors: Record<FailureCode, string>;
-  closed: Record<CloseReason, string>;
-};
-
-export const vi: Messages = {
+export const vi = {
   errors: {
     invalid_command: "Yêu cầu không hợp lệ.",
     not_allowed: "Chỉ máy host làm được việc này.",
@@ -21,10 +16,81 @@ export const vi: Messages = {
     password_not_set: "Server chưa có mật khẩu host.",
     too_many_attempts: "Thử quá nhiều lần. Đợi một phút rồi thử lại.",
     offline: "Đang mất kết nối. Thử lại khi có mạng.",
-  },
+  } satisfies Record<FailureCode, string>,
   closed: {
     host_replaced: "Phòng đang phát ở một màn hình khác.",
     not_host: "Màn hình này không còn là host của phòng.",
-    room_closed: "Phòng này đã đóng. Quét mã QR mới trên TV.",
+    room_closed: "Phòng này đã đóng.",
+  } satisfies Record<CloseReason, string>,
+  connection: {
+    connecting: "Đang kết nối với phòng…",
+    reconnecting: "Mất kết nối. Đang kết nối lại…",
+  },
+  songCount: (count: number) => `${count} bài`,
+  home: {
+    subtitle: "Quét mã, chọn bài, rồi hát.",
+    openHost: "Mở màn hình TV",
+    openAdTest: "Mở trang thử quảng cáo",
+  },
+  host: {
+    signInTitle: "Mở phòng karaoke.",
+    signInSubtitle: "Dùng máy nối với TV và loa.",
+    password: "Mật khẩu host",
+    openRoom: "Mở phòng",
+    openingRoom: "Đang mở phòng…",
+    room: (code: string) => `Phòng ${code}`,
+    emptyTitle: "Quét mã để chọn bài.",
+    emptySubtitle: "Mở camera điện thoại và chĩa vào mã QR.",
+    inviteTitle: (singer: string) => `Mời ${singer}`,
+    start: "Bắt đầu",
+    startHint: "Bấm một lần để trình duyệt cho phát tiếng.",
+    singNow: "Hát ngay",
+    startsIn: (seconds: number) => `Tự phát sau ${seconds} giây`,
+    scanToAdd: "Quét mã để thêm bài",
+    qrLabel: "Mã QR để vào phòng",
+    now: "Đang hát",
+    next: "Tiếp theo",
+    showQr: "Mã QR",
+    hidesIn: (seconds: number) => `Ẩn sau ${seconds} giây`,
+    list: "Danh sách",
+    listEmpty: "Chưa có bài nào chờ.",
+    remove: "Xóa",
+    removeSong: (title: string) => `Xóa ${title}`,
+    skip: "Bỏ qua",
+    newRoom: "Tạo phòng mới",
+    newRoomQuestion: "Tạo phòng mới?",
+    newRoomWarning: "Hàng đợi sẽ mất và mã QR cũ hết dùng được. Mọi người phải quét mã mới.",
+    creatingRoom: "Đang tạo…",
+    keepRoom: "Giữ phòng này",
+    playHere: "Phát ở đây",
+    replacedSubtitle: "Bấm nút dưới để phát lại ở đây.",
+  },
+  guest: {
+    title: "Chọn bài để hát.",
+    noRoomTitle: "Chưa có phòng.",
+    noRoom: "Link này thiếu mã phòng. Quét mã QR trên TV để vào phòng.",
+    closedHint: "Quét mã QR mới trên TV để vào lại.",
+    name: (name: string) => `Bạn là ${name}`,
+    rename: "Đổi tên",
+    cancelRename: "Thôi",
+    newName: "Tên mới",
+    saveName: "Lưu",
+    tabs: "Phòng karaoke",
+    find: "Tìm bài",
+    queue: (count: number) => (count ? `Hàng đợi (${count})` : "Hàng đợi"),
+    link: "Dán link YouTube",
+    linkExample: "https://youtu.be/…",
+    add: "Thêm bài",
+    adding: "Đang thêm…",
+    added: "Đã thêm vào hàng đợi.",
+    notALink: "Đây không phải link video YouTube. Mở video trên YouTube, bấm Chia sẻ rồi chép link.",
+    queueTitle: "Hàng đợi",
+    queueEmpty: "Chưa có bài nào. Thêm bài đầu tiên nhé.",
+    mine: "Của bạn",
+    noTurn: "Bạn chưa có bài nào trong hàng đợi.",
+    myTurn: "Đến lượt bạn hát.",
+    turnAfter: (songs: number) => `Còn ${songs} bài trước lượt bạn.`,
   },
 };
+
+export type Messages = typeof vi;
