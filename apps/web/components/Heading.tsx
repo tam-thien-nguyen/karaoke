@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type HeadingProps = {
   title: string;
-  subtitle: string;
+  subtitle: ReactNode;
   /** For the host screen, which is read from across the room. */
   large?: boolean;
   /** Controls at the right edge. */
@@ -21,7 +21,7 @@ export function Heading({ title, subtitle, large, aside }: HeadingProps) {
         <h1 className="text-strong">{title}</h1>
         <p className="text-subtle">{subtitle}</p>
       </div>
-      {aside && <div className="flex shrink-0 flex-col items-end gap-2">{aside}</div>}
+      {aside && <div className="shrink-0">{aside}</div>}
     </header>
   );
 }

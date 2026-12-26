@@ -4,6 +4,7 @@ import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, type Command, type Failu
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/Button";
+import { EditButton } from "@/components/EditButton";
 import { Heading } from "@/components/Heading";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { SongList } from "@/components/SongList";
@@ -101,19 +102,22 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
       <div className="space-y-4">
         <Heading
           title={text.guest.title}
-          subtitle={text.guest.name(name)}
-          aside={
+          subtitle={
             <>
-              <LanguageSelect />
-              <Button aria-expanded={renaming} onClick={() => setRenaming(!renaming)}>
-                {renaming ? text.guest.cancelRename : text.guest.rename}
-              </Button>
+              {text.guest.name(name)}
+              <EditButton
+                label={renaming ? text.guest.cancelRename : text.guest.rename}
+                open={renaming}
+                onClick={() => setRenaming(!renaming)}
+              />
             </>
           }
+          aside={<LanguageSelect />}
         />
         {renaming && (
           <NameForm
             send={send}
+            inline
             initialName={name}
             label={text.guest.newName}
             submitLabel={text.guest.saveName}
@@ -210,10 +214,11 @@ type NameFormProps = {
   label: string;
   submitLabel: string;
   primary?: boolean;
+  inline?: boolean;
   onSaved?: () => void;
 };
 
-function NameForm({ send, initialName, label, submitLabel, primary, onSaved }: NameFormProps) {
+function NameForm({ send, initialName, label, submitLabel, primary, inline, onSaved }: NameFormProps) {
   const form = useTextForm(async (name) => {
     const error = await send({ type: "rename", name });
     if (error) return { say: (text) => text.errors[error], failed: true };
@@ -226,6 +231,7 @@ function NameForm({ send, initialName, label, submitLabel, primary, onSaved }: N
     <TextForm
       {...form}
       primary={primary}
+      inline={inline}
       autoComplete="nickname"
       maxLength={MAX_NAME_LENGTH}
       label={label}
