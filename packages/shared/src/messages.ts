@@ -43,7 +43,7 @@ export const vi = {
     openingRoom: "Đang mở phòng…",
     room: (code: string) => `Phòng ${code}`,
     emptyTitle: "Quét mã để chọn bài.",
-    emptySubtitle: "Mở camera điện thoại và chĩa vào mã QR.",
+    emptySubtitle: "Mở camera điện thoại và scan vào mã QR.",
     inviteTitle: (singer: string) => `Mời ${singer}`,
     start: "Bắt đầu",
     startHint: "Bấm một lần để trình duyệt cho phát tiếng.",
