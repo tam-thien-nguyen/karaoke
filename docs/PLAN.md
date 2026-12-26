@@ -35,6 +35,14 @@ type Command =
 - Mất mạng thì máy tự kết nối lại và nhận trạng thái mới nhất.
 - Mở hai host thì host mở sau được phát.
 
+Các quyết định khi làm bước 2:
+
+- `Room` lưu nguyên `RoomState`. Mọi thay đổi đi qua các hàm thuần trong `packages/shared/src/room.ts`.
+- Tên khách là duy nhất trong phòng. Nhờ vậy `singer` đủ để biết bài nào của ai. Đổi tên thì các bài đang chờ của người đó đổi theo.
+- Host mở sau làm host trước bị ngắt. Host trước hiện nút để giành lại quyền phát.
+- Mỗi máy có một token ngẫu nhiên trong `localStorage`. Token đi trong subprotocol của WebSocket, không nằm trong URL.
+- Bước 2 lấy tên video và kiểm tra quyền nhúng qua oEmbed của YouTube, không cần API key. Bước 3 thay bằng YouTube Data API.
+
 ## Vào phòng
 
 - Tạo phòng cần mật khẩu host. Mã QR chứa link có mã phòng.
@@ -103,7 +111,7 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 
 ## Thứ tự làm
 
-1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả.
+1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Thử lại trên `workers.dev` sau khi deploy, vì `localhost` có thể khác.
 2. Room, hàng đợi, mã QR, bỏ qua và xóa bài.
 3. Tìm kiếm YouTube.
 4. Hoàn thiện giao diện và ba ngôn ngữ.

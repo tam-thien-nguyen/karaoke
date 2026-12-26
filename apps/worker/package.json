@@ -1,0 +1,19 @@
+{
+  "name": "@karaoke/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "mkdir -p ../web/out && wrangler dev",
+    "start": "wrangler dev --ip 0.0.0.0",
+    "typecheck": "wrangler types && tsc --noEmit"
+  },
+  "dependencies": {
+    "@karaoke/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "typescript": "^5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

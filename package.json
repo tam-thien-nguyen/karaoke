@@ -6,11 +6,12 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "yarn workspace @karaoke/web dev",
+    "dev": "yarn workspaces foreach -Api --include '@karaoke/{web,worker}' run dev",
     "build": "yarn workspace @karaoke/web build",
     "lint": "yarn workspace @karaoke/web lint",
     "typecheck": "yarn workspaces foreach -Ap run typecheck",
-    "test": "vitest run"
+    "test": "vitest run",
+    "start": "yarn build && yarn workspace @karaoke/worker start"
   },
   "devDependencies": {
     "vite": "^8.4.6",

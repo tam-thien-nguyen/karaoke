@@ -1,14 +1,25 @@
 import { expect, test } from "vitest";
-import { finish, type Entry, type RoomState } from "./room";
+import {
+  addEntry,
+  emptyRoom,
+  finish,
+  removeEntry,
+  renameSinger,
+  songsUntil,
+  type Entry,
+  type RoomState,
+} from "./room";
 
-const song = (id: string): Entry => ({ id, videoId: `video-${id}`, title: id, singer: "Khách 1" });
-const room: RoomState = { version: 7, current: song("a"), upcoming: [song("b"), song("c")] };
+const song = (id: string, singer = "Khách 1"): Entry => ({ id, videoId: `video-${id}`, title: id, singer });
+const room: RoomState = { version: 7, current: song("a"), upcoming: [song("b", "Khách 2"), song("c")] };
+const order = (state: RoomState) => [state.current?.id, ...state.upcoming.map((entry) => entry.id)];
 
-test("finishing the current song plays the one added next", () => {
-  const next = finish(room, "a");
-  expect(next.current?.id).toBe("b");
-  expect(next.upcoming.map((entry) => entry.id)).toEqual(["c"]);
-  expect(next.version).toBe(8);
+test("songs play in the order they were added", () => {
+  let state = ["a", "b", "c"].map((id) => song(id)).reduce(addEntry, emptyRoom);
+  expect(order(state)).toEqual(["a", "b", "c"]);
+  expect(state.version).toBe(3);
+  state = finish(state, "a");
+  expect(order(state)).toEqual(["b", "c"]);
 });
 
 test("finishing the same song twice does not lose the next song", () => {
@@ -22,4 +33,25 @@ test("finishing a song that is still waiting changes nothing", () => {
 test("finishing the last song leaves the room empty", () => {
   const last: RoomState = { version: 1, current: song("a"), upcoming: [] };
   expect(finish(last, "a")).toEqual({ version: 2, current: null, upcoming: [] });
+});
+
+test("removing a waiting song keeps the others in order", () => {
+  expect(order(removeEntry(room, "b"))).toEqual(["a", "c"]);
+});
+
+test("remove ignores the current song and unknown songs", () => {
+  expect(removeEntry(room, "a")).toBe(room);
+  expect(removeEntry(room, "gone")).toBe(room);
+});
+
+test("a new name shows on every song of that singer only", () => {
+  const renamed = renameSinger(room, "Khách 1", "Tâm");
+  expect([renamed.current, ...renamed.upcoming].map((entry) => entry?.singer)).toEqual(["Tâm", "Khách 2", "Tâm"]);
+  expect(renameSinger(room, "Khách 9", "Tâm")).toBe(room);
+});
+
+test("a singer sees how many songs come before their next one", () => {
+  expect(songsUntil(room, "Khách 1")).toBe(0);
+  expect(songsUntil(room, "Khách 2")).toBe(1);
+  expect(songsUntil(room, "Khách 9")).toBeNull();
 });
