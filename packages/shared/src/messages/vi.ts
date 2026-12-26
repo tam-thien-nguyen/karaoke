@@ -67,6 +67,9 @@ export const vi = {
     keepRoom: "Giữ phòng này",
     playHere: "Phát ở đây",
     replacedSubtitle: "Bấm nút dưới để phát lại ở đây.",
+    refused: (title: string) => `YouTube không cho phát "${title}" ở đây. Đã qua bài.`,
+    ipTitle: "Mở trang này bằng localhost.",
+    ipSubtitle: "YouTube không cho phát nhiều bài khi địa chỉ trang là số IP. Trên máy đang chạy app, mở link này:",
   },
   guest: {
     title: "Chọn bài để hát.",

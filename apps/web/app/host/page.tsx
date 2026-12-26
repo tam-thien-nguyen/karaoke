@@ -16,6 +16,7 @@ import { useTextForm } from "@/lib/form";
 import {
   hostPhase,
   isFinishDue,
+  isIpAddress,
   joinLink,
   useCountdown,
   useFullscreen,
@@ -39,7 +40,8 @@ export default function HostPage() {
   const [soundAllowed, setSoundAllowed] = useState(false);
 
   if (session === undefined) return null;
-  if (session === null) return <SignIn reason={lostReason} />;
+  if (isIpAddress(location.hostname)) return <OpenByName />;
+  if (session === null) return <SignIn reason={lostReason} onOpened={() => setSoundAllowed(true)} />;
   return (
     <HostRoom
       key={session.code}
@@ -54,11 +56,27 @@ export default function HostPage() {
   );
 }
 
-function SignIn({ reason }: { reason: CloseReason | null }) {
+/** Keeps the songs safe: on such a page YouTube refuses most of them, as if the videos were broken. */
+function OpenByName() {
+  const text = useText();
+  const link = new URL(location.href);
+  link.hostname = "localhost";
+  return (
+    <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
+      <Heading title={text.host.ipTitle} subtitle={text.host.ipSubtitle} aside={<LanguageSelect />} />
+      <a href={link.href} className="inline-block py-2.5 text-strong underline decoration-accent underline-offset-4">
+        {link.href}
+      </a>
+    </main>
+  );
+}
+
+function SignIn({ reason, onOpened }: { reason: CloseReason | null; onOpened: () => void }) {
   const text = useText();
   const form = useTextForm(async (password) => {
     const result = await createRoom(password);
     if ("error" in result) return { say: (text) => text.errors[result.error], failed: true };
+    onOpened();
     saveHostSession(result);
     return null;
   });
@@ -95,6 +113,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const { room, send, connect } = useRoom(session.code, "host", session.hostToken);
   const [startedIds, setStartedIds] = useState<string[]>([]);
   const [finished, setFinished] = useState<Finished | null>(null);
+  const [refusedTitle, setRefusedTitle] = useState<string | null>(null);
   const [openPanel, setOpenPanel] = useState<SidePanel | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [panelError, setPanelError] = useState<FailureCode | null>(null);
@@ -111,9 +130,10 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const panel = openPanel === "qr" && !isPlaying ? null : openPanel;
   const buttonsHidden = useIdle(isPlaying && !panel, BUTTON_SECONDS);
 
-  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) =>
-    setFinished({ entryId, reason }),
-  );
+  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) => {
+    setFinished({ entryId, reason });
+    if (reason === "unplayable" && current) setRefusedTitle(current.title);
+  });
 
   const finishDue = isFinishDue(room, finished);
   const sendFinish = useEffectEvent(() => finished && send({ type: "finish", ...finished }));
@@ -134,13 +154,13 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const qrHidesIn = useCountdown(openPanel === "qr" ? openPanel : null, QR_SECONDS, () => setOpenPanel(null));
 
   function startSong() {
-    onAllowSound();
+    setRefusedTitle(null);
     if (current) setStartedIds([current.id]);
   }
 
   /** The host pressed a button, so the next song starts without an invitation. */
   function skip(entryId: string) {
-    onAllowSound();
+    setRefusedTitle(null);
     if (upcoming.length > 0) setStartedIds([...startedIds, upcoming[0].id]);
     setFinished({ entryId, reason: "skipped" });
   }
@@ -166,7 +186,11 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   const qr = { link: joinLink(location.href, session.code, process.env.LAN_ADDRESS), label: text.host.qrLabel };
 
   return (
-    <main className={`flex h-dvh flex-col gap-4 p-4 ${buttonsHidden ? "cursor-none" : ""}`}>
+    // Browsers allow sound after any click on the page.
+    <main
+      onClick={onAllowSound}
+      className={`flex h-dvh flex-col gap-4 p-4 ${buttonsHidden ? "cursor-none" : ""}`}
+    >
       <header className="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-center">
         {isPlaying && current ? (
           <NowPlaying
@@ -179,7 +203,9 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
           <p className="label flex-1 tracking-wider">{text.host.room(session.code)}</p>
         )}
         <p role="status" className="text-strong">
-          {state && room.status === "connecting" && text.connection.reconnecting}
+          {state && room.status === "connecting"
+            ? text.connection.reconnecting
+            : refusedTitle && text.host.refused(refusedTitle)}
         </p>
         {state && (
           <div

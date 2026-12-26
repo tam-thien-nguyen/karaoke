@@ -31,7 +31,9 @@ Cần Node.js 24.15 trở lên và Yarn 4.
 
 Nếu đổi sang Wi-Fi khác, chạy lại `yarn dev` để mã QR có địa chỉ mới. Nếu điện thoại không vào được, tường lửa của máy có thể đang chặn `node`. Trên macOS, xem trong **System Settings > Network > Firewall > Options**.
 
-`yarn start` chạy bản build giống như khi đã deploy, ở http://localhost:8787. Để thử bản này bằng điện thoại, mở trang host bằng địa chỉ mạng mà lệnh in ra, và cho phép `workerd` trong tường lửa.
+`yarn start` chạy bản build giống như khi đã deploy, ở http://localhost:8787. Mã QR của bản này chứa `localhost`, nên muốn thử bằng điện thoại thì dùng `yarn dev`.
+
+Luôn mở trang host bằng `localhost`, đừng dùng địa chỉ IP. YouTube không cho phát nhiều bài khi địa chỉ trang là số IP.
 
 ## Kiểm tra
 

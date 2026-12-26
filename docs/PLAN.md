@@ -84,7 +84,8 @@ Các quyết định khi làm bước 3:
 - Bấm **Mã QR**: video thu nhỏ sang trái và vẫn phát, mã QR hiện bên phải và tự ẩn sau 30 giây.
 - Giữa hai bài: màn hình mời người hát kế tiếp với mã QR lớn, đếm ngược 10 giây rồi tự phát, có nút **Hát ngay**.
 - Bấm **Bỏ qua**: bài kế tiếp phát ngay, không có màn hình mời và không đếm ngược.
-- Chưa có bài: hiện mã QR lớn. Bài đầu tiên cần bấm **Bắt đầu** để trình duyệt cho phát tiếng.
+- Chưa có bài: hiện mã QR lớn. Trình duyệt chỉ cho phát tiếng sau khi có người bấm vào trang. Bấm **Mở phòng** cũng tính, nên bài đầu tiên tự đếm ngược rồi phát. Nút **Bắt đầu** chỉ cần sau khi tải lại trang.
+- Bài nào YouTube từ chối thì host ghi rõ tên bài đó ở thanh trên, rồi mới qua bài.
 
 ## Giao diện điện thoại
 
@@ -142,6 +143,7 @@ Mỗi bước có test cho phần logic, được chạy thử thật, rồi m�
 - Yarn dùng `nodeLinker: node-modules`. Turbopack không tìm thấy Next.js khi Yarn dùng PnP.
 - `cacheComponents` và `partialPrefetching` phải tắt. Next.js 16.5 chưa hỗ trợ hai tùy chọn này với `output: "export"`.
 - YouTube báo lỗi 100, 101 hoặc 150 khi video bị xóa hoặc chặn nhúng. Server chỉ ẩn video khỏi các lần tìm sau với những lỗi này.
+- YouTube cũng báo lỗi 150 khi địa chỉ trang là số IP. Ngày 2026-12-27, 4 trong 5 bài thử bị từ chối ở `http://192.168…`, còn ở `localhost` và tên miền thì cả 5 bài đều phát. Vì vậy trang host không mở phòng khi địa chỉ là số IP.
 - YouTube báo lỗi 5 cả khi luồng video đứt giữa bài. Host vẫn qua bài, nhưng server không ẩn video đó.
 - Ngày 2026-12-26, cả 9 video tìm được với từ khóa "Sing King" đều từ chối nhúng, nên kênh này có vẻ chặn nhúng. Các video thử của Party Tyme Karaoke và Zoom Karaoke cho nhúng.
 - Chrome do Playwright điều khiển bị YouTube ngắt video sau khoảng 55 giây. Khi thử tự động, dùng video ngắn hơn 50 giây. Chrome bình thường không bị.

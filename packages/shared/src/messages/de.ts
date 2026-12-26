@@ -67,6 +67,9 @@ export const de: Messages = {
     keepRoom: "Raum behalten",
     playHere: "Hier abspielen",
     replacedSubtitle: "Drück den Knopf, um wieder hier abzuspielen.",
+    refused: (title) => `YouTube erlaubt „${title}“ hier nicht. Das Lied wurde übersprungen.`,
+    ipTitle: "Öffne diese Seite mit localhost.",
+    ipSubtitle: "YouTube sperrt viele Lieder, wenn die Adresse der Seite eine IP-Nummer ist. Öffne auf dem Computer, auf dem die App läuft:",
   },
   guest: {
     title: "Such dir ein Lied aus.",

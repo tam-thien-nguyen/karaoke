@@ -67,6 +67,9 @@ export const en: Messages = {
     keepRoom: "Keep this room",
     playHere: "Play here",
     replacedSubtitle: "Press the button to play here again.",
+    refused: (title) => `YouTube does not allow "${title}" here. It was skipped.`,
+    ipTitle: "Open this page with localhost.",
+    ipSubtitle: "YouTube refuses many songs when the page address is an IP number. On the computer that runs the app, open:",
   },
   guest: {
     title: "Pick a song to sing.",

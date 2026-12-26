@@ -25,6 +25,11 @@ export function joinLink(pageUrl: string, code: string, lanAddress?: string): st
   return link.href;
 }
 
+/** YouTube answers error 150 for most music videos on pages without a name, such as `http://192.168.1.20:3000`. */
+export function isIpAddress(hostname: string): boolean {
+  return /^\d+(\.\d+){3}$/.test(hostname) || hostname.startsWith("[");
+}
+
 /** Counts down once per `id` and returns the seconds left. Counts nothing while `id` is null. */
 export function useCountdown(id: string | null, seconds: number, onDone: () => void) {
   const [left, setLeft] = useState(seconds);
