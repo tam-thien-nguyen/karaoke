@@ -57,7 +57,7 @@ export const de: Messages = {
     listEmpty: "Kein Lied wartet.",
     remove: "Entfernen",
     removeSong: (title) => `${title} entfernen`,
-    skip: "Überspringen",
+    skip: "Nächstes Lied",
     fullscreen: "Vollbild",
     exitFullscreen: "Vollbild beenden",
     newRoom: "Neuer Raum",

@@ -57,7 +57,7 @@ export const vi = {
     listEmpty: "Chưa có bài nào chờ.",
     remove: "Xóa",
     removeSong: (title: string) => `Xóa ${title}`,
-    skip: "Bỏ qua",
+    skip: "Bài kế tiếp",
     fullscreen: "Toàn màn hình",
     exitFullscreen: "Thoát toàn màn hình",
     newRoom: "Tạo phòng mới",

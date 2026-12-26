@@ -78,12 +78,12 @@ Các quyết định khi làm bước 3:
 
 - Thanh mỏng phía trên video hiện bài đang hát và 2-3 bài kế tiếp kèm tên người hát. Không đặt gì đè lên player YouTube.
 - Fullscreen cả trang, không phải riêng player. Nút tự ẩn sau 3 giây, di chuột thì hiện lại.
-- Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bỏ qua**, **Tạo phòng mới**, **Toàn màn hình**.
+- Các nút: **Mã QR**, **Danh sách** (xóa bài), **Bài kế tiếp**, **Tạo phòng mới**, **Toàn màn hình**.
 - Nút chỉ tự ẩn khi đang phát bài và không có khung nào đang mở. Khi nút ẩn, tên bài dùng luôn chỗ trống.
 - Di chuột trên video không làm nút hiện lại, vì trình duyệt không báo cho trang biết chuột đang ở trong player YouTube. Đưa chuột lên thanh phía trên video thì nút hiện.
 - Bấm **Mã QR**: video thu nhỏ sang trái và vẫn phát, mã QR hiện bên phải và tự ẩn sau 30 giây.
 - Giữa hai bài: màn hình mời người hát kế tiếp với mã QR lớn, đếm ngược 10 giây rồi tự phát, có nút **Hát ngay**.
-- Bấm **Bỏ qua**: bài kế tiếp phát ngay, không có màn hình mời và không đếm ngược.
+- Bấm **Bài kế tiếp**: bài kế tiếp phát ngay, không có màn hình mời và không đếm ngược.
 - Chưa có bài: hiện mã QR lớn. Trình duyệt chỉ cho phát tiếng sau khi có người bấm vào trang. Bấm **Mở phòng** cũng tính, nên bài đầu tiên tự đếm ngược rồi phát. Nút **Bắt đầu** chỉ cần sau khi tải lại trang.
 - Bài nào YouTube từ chối thì host ghi rõ tên bài đó ở thanh trên, rồi mới qua bài.
 
