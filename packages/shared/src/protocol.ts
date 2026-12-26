@@ -1,5 +1,4 @@
 import type { FinishReason, RoomState } from "./room";
-import { isVideoId } from "./video";
 
 export type Command =
   | { type: "add"; videoId: string }
@@ -14,7 +13,10 @@ export type ErrorCode =
   | "queue_full"
   | "video_not_found"
   | "video_blocked"
-  | "video_check_failed"
+  | "search_failed"
+  | "room_search_limit"
+  | "daily_search_limit"
+  | "youtube_key_invalid"
   | "wrong_password"
   | "password_not_set"
   | "too_many_attempts";
@@ -22,6 +24,12 @@ export type ErrorCode =
 /** `POST /api/rooms` with `{ password }`, or `POST /api/rooms/:code/replace` with the host token as bearer. */
 export type HostSession = { code: string; hostToken: string };
 export type ApiError = { error: ErrorCode };
+
+/** A karaoke video that a guest can choose. */
+export type Song = { videoId: string; title: string; channel: string; seconds: number };
+
+/** `GET /api/rooms/:code/search?q=…` with the guest's device token as bearer. */
+export type SongResults = { songs: Song[] };
 
 /**
  * `GET /api/rooms/:code/socket?as=host|guest`. The device token travels as the second
@@ -51,6 +59,9 @@ export const PING = "ping";
 export const PONG = "pong";
 
 export const MAX_NAME_LENGTH = 30;
+export const MAX_QUERY_LENGTH = 100;
+
+const VIDEO_ID = /^[\w-]{11}$/;
 
 const FINISH_REASONS: readonly unknown[] = ["ended", "skipped", "unplayable"] satisfies FinishReason[];
 
@@ -72,7 +83,7 @@ function parseCommand(data: unknown): Command | null {
   const { type, videoId, entryId, reason } = data;
   switch (type) {
     case "add":
-      return isVideoId(videoId) ? { type, videoId } : null;
+      return typeof videoId === "string" && VIDEO_ID.test(videoId) ? { type, videoId } : null;
     case "rename": {
       const name = typeof data.name === "string" ? data.name.trim().replace(/\s+/g, " ") : "";
       return name && name.length <= MAX_NAME_LENGTH ? { type, name } : null;

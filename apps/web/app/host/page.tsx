@@ -96,10 +96,9 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
   // The other screens already show the code.
   const panel = openPanel === "qr" && !isPlaying ? null : openPanel;
 
-  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, {
-    onEnded: (entryId) => setFinished({ entryId, reason: "ended" }),
-    onUnplayable: (entryId) => setFinished({ entryId, reason: "unplayable" }),
-  });
+  const { container } = useYouTubePlayer(isPlaying && !isOver ? current : null, (entryId, reason) =>
+    setFinished({ entryId, reason }),
+  );
 
   const finishDue = isFinishDue(room, finished);
   const sendFinish = useEffectEvent(() => finished && send({ type: "finish", ...finished }));
@@ -236,13 +235,17 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
               <SongList
                 title={text.host.list}
                 label={text.songCount(upcoming.length)}
-                songs={upcoming}
                 emptyText={text.host.listEmpty}
-                action={(song) => (
-                  <Button aria-label={text.host.removeSong(song.title)} onClick={() => remove(song.id)}>
-                    {text.host.remove}
-                  </Button>
-                )}
+                songs={upcoming.map(({ id, title, singer }) => ({
+                  id,
+                  title,
+                  detail: singer,
+                  action: (
+                    <Button aria-label={text.host.removeSong(title)} onClick={() => remove(id)}>
+                      {text.host.remove}
+                    </Button>
+                  ),
+                }))}
               />
             )}
             {panel === "newRoom" && (

@@ -15,6 +15,7 @@ type Reply = Extract<ServerMessage, { type: "reply" }>;
 /** A device in a room. It only knows what the server sent it. */
 export type Device = {
   socket: WebSocket;
+  token: string;
   name: string | null;
   state: RoomState | null;
   /** How many times the state arrived. */
@@ -40,14 +41,28 @@ export async function openRoom(): Promise<HostSession> {
   return response.json();
 }
 
-export function upgrade(code: string, as: string, protocols: string): Promise<Response> {
+export function upgrade(code: string, as: string, protocols: string, country = "DE"): Promise<Response> {
   return exports.default.fetch(`https://karaoke.test/api/rooms/${code}/socket?as=${as}`, {
     headers: { upgrade: "websocket", "sec-websocket-protocol": protocols },
+    cf: { country },
   });
 }
 
-export async function connect(code: string, as: Role, token: string = crypto.randomUUID()): Promise<Device> {
-  const response = await upgrade(code, as, `${SOCKET_PROTOCOL}, ${token}`);
+/** Asks for songs the way the web app does. */
+export function search(code: string, token: string, songName: string): Promise<Response> {
+  const query = new URLSearchParams({ q: songName });
+  return exports.default.fetch(`https://karaoke.test/api/rooms/${code}/search?${query}`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+}
+
+export async function connect(
+  code: string,
+  as: Role,
+  token: string = crypto.randomUUID(),
+  country?: string,
+): Promise<Device> {
+  const response = await upgrade(code, as, `${SOCKET_PROTOCOL}, ${token}`, country);
   expect(response.status).toBe(101);
   expect(response.headers.get("sec-websocket-protocol")).toBe(SOCKET_PROTOCOL);
 
@@ -56,6 +71,7 @@ export async function connect(code: string, as: Role, token: string = crypto.ran
   let lastId = 0;
   const device: Device = {
     socket,
+    token,
     name: null,
     state: null,
     updates: 0,

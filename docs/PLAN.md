@@ -41,7 +41,7 @@ Các quyết định khi làm bước 2:
 - Tên khách là duy nhất trong phòng. Nhờ vậy `singer` đủ để biết bài nào của ai. Đổi tên thì các bài đang chờ của người đó đổi theo.
 - Host mở sau làm host trước bị ngắt. Host trước hiện nút để giành lại quyền phát.
 - Mỗi máy có một token ngẫu nhiên trong `localStorage`. Token đi trong subprotocol của WebSocket, không nằm trong URL.
-- Bước 2 lấy tên video và kiểm tra quyền nhúng qua oEmbed của YouTube, không cần API key. Bước 3 thay bằng YouTube Data API.
+- `Room` hỏi `Search` tên video khi khách thêm bài. Khách chỉ thêm được video mà một lần tìm đã trả về.
 
 ## Vào phòng
 
@@ -58,8 +58,19 @@ Các quyết định khi làm bước 2:
 - Ẩn video không cho nhúng hoặc bị chặn ở quốc gia của host.
 - Video lỗi khi phát thật thì host tự qua bài, và server ẩn video đó khỏi các lần tìm sau.
 - Không giới hạn độ dài video.
-- Khách dán được link YouTube. Link dán không bị lọc theo chữ "karaoke", nhưng server vẫn kiểm tra video có phát được không.
+- Khách không dán link YouTube, chỉ gõ tên bài.
+- Khách chọn bài bằng hai lần chạm, để không thêm nhầm. Chạm vào một bài chỉ đánh dấu bài đó. Nút **✓ Thêm bài này** hiện ra dưới bài, và bấm nút đó thì bài mới vào hàng đợi.
 - Quota mặc định có thể chỉ khoảng 100 lượt tìm mỗi ngày. Vì vậy app chỉ tìm khi khách bấm Enter hoặc nút tìm, có cache, và giới hạn lượt tìm theo phòng.
+
+Các quyết định khi làm bước 3:
+
+- Web gọi `GET /api/rooms/:code/search?q=…` kèm mã của máy khách. Chỉ khách trong phòng mới tìm được.
+- Mỗi lần tìm gọi YouTube hai lần. `search.list` tìm video, `videos.list` cho biết video có phát được không.
+- Server cũng ẩn video giới hạn tuổi, vì player nhúng không phát được, và ẩn livestream, vì livestream không có hồi kết.
+- Quốc gia của host lấy từ Cloudflare khi host kết nối.
+- Cả app có 100 lượt mỗi ngày, mỗi phòng tối đa 60. Tên bài đã tìm rồi không tốn lượt. Ngày mới bắt đầu lúc nửa đêm giờ Thái Bình Dương, tức 9 giờ sáng ở Đức.
+- Server giữ kết quả 28 ngày, vì YouTube chỉ cho lưu dữ liệu tối đa 30 ngày. Danh sách video lỗi thì giữ luôn.
+- API key đi trong header, và log chỉ ghi mã lỗi. Một số thông báo lỗi của Google chứa chính API key.
 
 ## Giao diện host
 
@@ -112,8 +123,8 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 ## Thứ tự làm
 
 1. Trang thử phát lần lượt 10-20 video karaoke, để xem quảng cáo trên máy host. Dừng lại chờ kết quả. **Xong ngày 2026-12-26.** Sáu bài phát được, không bài nào có quảng cáo. Thử lại trên `workers.dev` sau khi deploy, vì `localhost` có thể khác.
-2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.** Khách thêm bài bằng link YouTube cho đến khi có bước 3.
-3. Tìm kiếm YouTube.
+2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.**
+3. Tìm kiếm YouTube. **Xong ngày 2026-12-27.**
 4. Hoàn thiện giao diện và ba ngôn ngữ.
 5. Hướng dẫn deploy lên Cloudflare.
 

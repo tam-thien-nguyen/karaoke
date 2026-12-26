@@ -1,23 +1,30 @@
-import type { ApiError, FailureCode, HostSession } from "@karaoke/shared";
+import type { ApiError, FailureCode, HostSession, SongResults } from "@karaoke/shared";
 
-type SessionResult = HostSession | { error: FailureCode };
+type Failure = { error: FailureCode };
 
 export const createRoom = (password: string) =>
-  requestSession("/api/rooms", {
+  request<HostSession>("/api/rooms", {
+    method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ password }),
   });
 
 /** Closes the room and opens a new one, so that old links stop working. */
 export const replaceRoom = ({ code, hostToken }: HostSession) =>
-  requestSession(`/api/rooms/${encodeURIComponent(code)}/replace`, {
+  request<HostSession>(`/api/rooms/${encodeURIComponent(code)}/replace`, {
+    method: "POST",
     headers: { authorization: `Bearer ${hostToken}` },
   });
 
-async function requestSession(path: string, init: RequestInit): Promise<SessionResult> {
+export const searchSongs = (code: string, guestToken: string, songName: string) =>
+  request<SongResults>(`/api/rooms/${encodeURIComponent(code)}/search?${new URLSearchParams({ q: songName })}`, {
+    headers: { authorization: `Bearer ${guestToken}` },
+  });
+
+async function request<Result>(path: string, init: RequestInit): Promise<Result | Failure> {
   try {
-    const response = await fetch(path, { method: "POST", ...init });
-    return (await response.json()) as HostSession | ApiError;
+    const response = await fetch(path, init);
+    return (await response.json()) as Result | ApiError;
   } catch {
     // Either no answer at all, or one that did not come from the app.
     return { error: "offline" };

@@ -2,23 +2,16 @@ import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { CLOSE_CODES, MAX_UPCOMING, PING, PONG } from "@karaoke/shared";
 import { beforeEach, expect, test, vi } from "vitest";
-import { connect, openRoom, post, singers, titles, type Device } from "./client";
+import { Search } from "../src/search";
+import { connect, openRoom, post, search, singers, titles, type Device } from "./client";
+import { fakeYouTube } from "./youtube";
 
 const SONG_A = "song-aaaaaa";
 const SONG_B = "song-bbbbbb";
 const SONG_C = "song-cccccc";
 
-/** Answers for the outgoing request to YouTube, by video id. Other videos exist and use their id as title. */
-let youtube: Record<string, (signal: AbortSignal) => Response | Promise<Response>>;
-
 beforeEach(() => {
-  youtube = {};
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-    const url = new URL(String(input));
-    expect(url.origin + url.pathname).toBe("https://www.youtube.com/oembed");
-    const videoId = new URL(url.searchParams.get("url")!).searchParams.get("v")!;
-    return youtube[videoId]?.(init!.signal!) ?? Response.json({ title: videoId });
-  });
+  fakeYouTube([SONG_A, SONG_B, SONG_C].map((id) => ({ id, title: id, channel: "Karaoke" })));
   return () => vi.restoreAllMocks();
 });
 
@@ -32,7 +25,18 @@ async function party() {
   const host = await connect(code, "host", hostToken);
   const guest1 = await connect(code, "guest");
   const guest2 = await connect(code, "guest");
+  expect((await search(code, guest1.token, "song")).status).toBe(200);
   return { code, hostToken, host, guest1, guest2 };
+}
+
+/** Lets the next look at a video wait, so that other things can happen while a song is being added. */
+function holdNextLookup() {
+  const { find } = Search.prototype;
+  const gate = Promise.withResolvers<void>();
+  const lookup = vi.spyOn(Search.prototype, "find").mockImplementationOnce(function (this: Search, videoId) {
+    return gate.promise.then(() => find.call(this, videoId)) as never;
+  });
+  return { release: gate.resolve, started: () => vi.waitFor(() => expect(lookup).toHaveBeenCalled()) };
 }
 
 async function storedKeys(code: string): Promise<string[]> {
@@ -153,14 +157,13 @@ test("a new name shows on queued songs and on every tab of that guest", async ()
   expect(guest2.name).toBe("Khách 2");
 });
 
-test("a rename during the video check counts for the new song", async () => {
+test("a rename while a song is being added counts for that song", async () => {
   const { guest1 } = await party();
-  const gate = Promise.withResolvers<void>();
-  youtube[SONG_A] = () => gate.promise.then(() => Response.json({ title: "Song A" }));
+  const lookup = holdNextLookup();
   const added = add(guest1, SONG_A);
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+  await lookup.started();
   expect(await rename(guest1, "Lan")).toBeNull();
-  gate.resolve();
+  lookup.release();
   expect(await added).toBeNull();
   expect(singers(guest1)).toEqual(["Lan"]);
 });
@@ -215,14 +218,13 @@ test("only the host can replace a room", async () => {
   expect(await add(guest1, SONG_A)).toBeNull();
 });
 
-test("a song whose video check ends after the room closed does not bring the room back", async () => {
+test("a song that is still being added when the room closes does not bring the room back", async () => {
   const { code, hostToken, guest1 } = await party();
-  const gate = Promise.withResolvers<void>();
-  youtube[SONG_A] = () => gate.promise.then(() => Response.json({ title: "Song A" }));
+  const lookup = holdNextLookup();
   guest1.socket.send(JSON.stringify({ id: 1, command: { type: "add", videoId: SONG_A } }));
-  await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
+  await lookup.started();
   await post(`/api/rooms/${code}/replace`, { headers: { authorization: `Bearer ${hostToken}` } });
-  gate.resolve();
+  lookup.release();
   await vi.waitFor(() => expect(guest1.closeCode).toBe(CLOSE_CODES.room_closed));
   expect((await connect(code, "guest")).closeCode).toBe(CLOSE_CODES.room_closed);
   expect(await storedKeys(code)).toEqual([]);
@@ -254,50 +256,21 @@ test("the room and its sockets survive an eviction", async () => {
   await vi.waitFor(() => expect(titles(guest2)).toEqual([SONG_B, SONG_C]));
 });
 
-test.each([
-  [400, "video_not_found"],
-  [404, "video_not_found"],
-  [401, "video_blocked"],
-  [403, "video_blocked"],
-  [500, "video_check_failed"],
-])("a video that YouTube answers with %i gives %s", async (status, error) => {
+test("a song that no search has found cannot be added", async () => {
   const { guest1 } = await party();
-  youtube[SONG_A] = () => new Response("", { status });
-  expect(await add(guest1, SONG_A)).toBe(error);
+  expect(await add(guest1, "unknown-vid")).toBe("video_not_found");
   expect(titles(guest1)).toEqual([]);
 });
 
-test.each([
-  ["no connection", () => Promise.reject(new TypeError("Network connection lost"))],
-  ["an answer that is not JSON", () => new Response("<html>")],
-  ["an answer without a title", () => Response.json({})],
-])("a video check with %s fails", async (_, answer) => {
-  const { guest1 } = await party();
-  youtube[SONG_A] = answer;
-  expect(await add(guest1, SONG_A)).toBe("video_check_failed");
-  expect(titles(guest1)).toEqual([]);
-});
-
-test("a video check that takes too long fails", { timeout: 10_000 }, async () => {
-  const { guest1 } = await party();
-  youtube[SONG_A] = (signal) =>
-    new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
-  expect(await add(guest1, SONG_A)).toBe("video_check_failed");
-});
-
-test("a full queue takes no more songs, also when the last place goes during a video check", async () => {
+test("a full queue takes no more songs, also when the last place goes while a song is being added", async () => {
   const { guest1, guest2 } = await party();
   for (let i = 0; i < MAX_UPCOMING; i++) expect(await add(guest1, SONG_A)).toBeNull();
-  const gate = Promise.withResolvers<void>();
-  youtube[SONG_B] = () => gate.promise.then(() => Response.json({ title: "Song B" }));
+  const lookup = holdNextLookup();
   const late = add(guest2, SONG_B);
-  await vi.waitFor(() => expect(fetch).toHaveBeenLastCalledWith(expect.stringContaining(SONG_B), expect.anything()));
+  await lookup.started();
   expect(await add(guest1, SONG_C)).toBeNull();
-  gate.resolve();
+  lookup.release();
   expect(await late).toBe("queue_full");
-
-  const checks = vi.mocked(fetch).mock.calls.length;
   expect(await add(guest1, SONG_A)).toBe("queue_full");
-  expect(vi.mocked(fetch).mock.calls.length).toBe(checks);
   expect(titles(guest1).length).toBe(MAX_UPCOMING + 1);
 });

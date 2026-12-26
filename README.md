@@ -16,14 +16,18 @@ Cần Node.js 24.15 trở lên và Yarn 4.
    ```
 
 2. Mở `.env` và điền mật khẩu sau `HOST_PASSWORD=`. Đừng điền vào `.env.example`, vì file đó lên GitHub.
-3. Chạy app.
+3. Điền YouTube API key sau `YOUTUBE_API_KEY=`. Cách lấy key:
+   1. Mở [Google Cloud Console](https://console.cloud.google.com/) và tạo một project.
+   2. Trong **APIs & Services > Library**, bật **YouTube Data API v3**.
+   3. Trong **APIs & Services > Credentials**, tạo một API key và giới hạn nó cho YouTube Data API v3.
+4. Chạy app.
 
    ```bash
    yarn dev
    ```
 
-4. Mở http://localhost:3000/host và nhập mật khẩu.
-5. Quét mã QR bằng điện thoại dùng cùng Wi-Fi. Mã QR tự chứa địa chỉ mạng của máy.
+5. Mở http://localhost:3000/host và nhập mật khẩu.
+6. Quét mã QR bằng điện thoại dùng cùng Wi-Fi. Mã QR tự chứa địa chỉ mạng của máy.
 
 Nếu đổi sang Wi-Fi khác, chạy lại `yarn dev` để mã QR có địa chỉ mới. Nếu điện thoại không vào được, tường lửa của máy có thể đang chặn `node`. Trên macOS, xem trong **System Settings > Network > Firewall > Options**.
 

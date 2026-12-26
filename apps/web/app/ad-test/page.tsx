@@ -19,10 +19,7 @@ export default function AdTestPage() {
   const finishSong = (entryId: string, reason: FinishReason) =>
     dispatch({ type: "finish", entryId, reason });
 
-  const { container, player } = useYouTubePlayer(current, {
-    onEnded: (entryId) => finishSong(entryId, "ended"),
-    onUnplayable: (entryId) => finishSong(entryId, "unplayable"),
-  });
+  const { container, player } = useYouTubePlayer(current, finishSong);
 
   async function copyReport() {
     await navigator.clipboard.writeText(report(songs, run.log));

@@ -1,22 +1,26 @@
-import type { Entry } from "@karaoke/shared";
+import type { Entry, FinishReason } from "@karaoke/shared";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-export type PlayerEvents = {
-  onEnded: (entryId: string) => void;
-  onUnplayable: (entryId: string) => void;
-};
+type OnFinished = (entryId: string, reason: FinishReason) => void;
 
 /**
- * Error codes that mean the video itself cannot play here. Other codes, such as 153
- * (missing referrer), are faults of the page and must not mark a video as broken.
+ * The error codes after which the next song has to play. The server hides `unplayable` videos from
+ * later searches. Code 5 does not hide a video, because it also comes when the stream breaks halfway.
+ * Other codes, such as 153 (missing referrer), are faults of the page.
  * https://developers.google.com/youtube/iframe_api_reference#onError
  */
-const UNPLAYABLE_CODES = new Set([2, 5, 100, 101, 150]);
+const FINISHING_ERRORS: Record<number, FinishReason | undefined> = {
+  2: "unplayable",
+  5: "skipped",
+  100: "unplayable",
+  101: "unplayable",
+  150: "unplayable",
+};
 
 export function connectPlayer(
   Player: typeof YT.Player,
   element: HTMLElement,
-  events: PlayerEvents,
+  onFinished: OnFinished,
 ) {
   let entry: Entry | null = null;
   let ready = false;
@@ -34,10 +38,11 @@ export function connectPlayer(
       onStateChange({ data }) {
         if (data === 1) started = true;
         // A late "ended" from the previous video arrives before this one starts.
-        if (data === 0 && started && entry) events.onEnded(entry.id);
+        if (data === 0 && started && entry) onFinished(entry.id, "ended");
       },
       onError({ data }) {
-        if (entry && UNPLAYABLE_CODES.has(data)) events.onUnplayable(entry.id);
+        const reason = FINISHING_ERRORS[data];
+        if (entry && reason) onFinished(entry.id, reason);
       },
     },
   });
@@ -71,11 +76,10 @@ function loadApi() {
 }
 
 /** Plays `entry` in one player that stays mounted from song to song. */
-export function useYouTubePlayer(entry: Entry | null, events: PlayerEvents) {
+export function useYouTubePlayer(entry: Entry | null, onFinished: OnFinished) {
   const container = useRef<HTMLDivElement>(null);
   const [player, setPlayer] = useState<ConnectedPlayer | null>(null);
-  const onEnded = useEffectEvent(events.onEnded);
-  const onUnplayable = useEffectEvent(events.onUnplayable);
+  const reportFinished = useEffectEvent(onFinished);
   const playEntry = useEffectEvent(() => player?.play(entry));
 
   useEffect(() => {
@@ -85,10 +89,7 @@ export function useYouTubePlayer(entry: Entry | null, events: PlayerEvents) {
       if (cancelled || !container.current) return;
       const element = document.createElement("div");
       container.current.replaceChildren(element);
-      connected = connectPlayer(YT.Player, element, {
-        onEnded: (entryId) => onEnded(entryId),
-        onUnplayable: (entryId) => onUnplayable(entryId),
-      });
+      connected = connectPlayer(YT.Player, element, (entryId, reason) => reportFinished(entryId, reason));
       setPlayer(connected);
     });
     return () => {

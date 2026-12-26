@@ -14,11 +14,12 @@ import {
   type CloseReason,
   type Command,
   type ErrorCode,
+  type FinishReason,
   type RoomState,
   type ServerMessage,
 } from "@karaoke/shared";
+import type { Search, SearchResult } from "./search";
 import { sameSecret } from "./secrets";
-import { lookUpVideo } from "./video";
 
 const DEVICE_TOKEN = /^[\w-]{16,128}$/;
 
@@ -46,6 +47,11 @@ export class Room extends DurableObject<Env> {
     return hostToken !== undefined && sameSecret(token, hostToken);
   }
 
+  async search(guestToken: string, query: string): Promise<SearchResult> {
+    if (!this.guests.has(guestToken)) return { error: "not_allowed" };
+    return this.songs.search(query, this.kv.get<string>("country") ?? "", this.ctx.id.toString());
+  }
+
   async close(): Promise<void> {
     await this.ctx.storage.deleteAll();
     for (const socket of this.ctx.getWebSockets()) closeSocket(socket, "room_closed");
@@ -65,7 +71,7 @@ export class Room extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     if (!this.state) refuse(server, "room_closed");
     else if (role === "guest") this.connectGuest(server, token);
-    else if (isHost) this.connectHost(server);
+    else if (isHost) this.connectHost(server, countryOf(request));
     else refuse(server, "not_host");
     return new Response(null, {
       status: 101,
@@ -89,7 +95,9 @@ export class Room extends DurableObject<Env> {
     socket.close();
   }
 
-  private connectHost(socket: WebSocket): void {
+  /** Videos play on the host, so its country decides which ones can be found. */
+  private connectHost(socket: WebSocket, country: string): void {
+    this.kv.put("country", country);
     for (const older of this.ctx.getWebSockets("host")) closeSocket(older, "host_replaced");
     this.ctx.acceptWebSocket(socket, ["host"]);
     this.sendState([socket]);
@@ -121,22 +129,28 @@ export class Room extends DurableObject<Env> {
         this.update((state) => removeEntry(state, command.entryId));
         return null;
       case "finish":
-        this.update((state) => finish(state, command.entryId));
-        return null;
+        return this.finish(command.entryId, command.reason);
     }
   }
 
   private async add(token: string, videoId: string): Promise<ErrorCode | null> {
     if (this.isFull()) return "queue_full";
-    const video = await lookUpVideo(videoId);
+    const video = await this.songs.find(videoId);
     if ("error" in video) return video.error;
 
-    // During the lookup the queue may have filled up, the guest may have a new name,
+    // Meanwhile the queue may have filled up, the guest may have a new name,
     // and the room may have closed.
     const singer = this.guests.get(token);
     if (!singer) return "not_allowed";
     if (this.isFull()) return "queue_full";
     this.update((state) => addEntry(state, { id: crypto.randomUUID(), videoId, title: video.title, singer }));
+    return null;
+  }
+
+  private async finish(entryId: string, reason: FinishReason): Promise<null> {
+    const current = this.state?.current;
+    this.update((state) => finish(state, entryId));
+    if (reason === "unplayable" && current?.id === entryId) await this.songs.hide(current.videoId);
     return null;
   }
 
@@ -180,9 +194,19 @@ export class Room extends DurableObject<Env> {
     return this.kv.get<Guests>("guests") ?? new Map();
   }
 
+  private get songs(): DurableObjectStub<Search> {
+    return this.env.SEARCH.getByName("search");
+  }
+
   private get kv(): SyncKvStorage {
     return this.ctx.storage.kv;
   }
+}
+
+/** Empty when Cloudflare does not know the country. Its code for Tor, `T1`, means nothing to YouTube. */
+function countryOf(request: Request): string {
+  const country = request.cf?.country;
+  return typeof country === "string" && /^[A-Z]{2}$/.test(country) ? country : "";
 }
 
 function newGuestName(guests: Guests): string {
