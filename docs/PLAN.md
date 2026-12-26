@@ -68,19 +68,26 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 
 ## Phong cách
 
-Điện thoại, tablet và desktop theo phong cách của [jib.design](https://jib.design), trang trong hình mẫu. Chỉ mượn phong cách, không chép logo, tranh hay nội dung. Các số dưới đây đo trên trang thật ngày 2026-12-26.
+Điện thoại, tablet và desktop theo phong cách của mẫu Lightfold (Oddhand, xem trên Landbook), chốt ngày 2026-12-26. Chỉ mượn phong cách, không chép logo, ảnh hay nội dung. Các màu dưới đây lấy từ ảnh mẫu và nằm trong `apps/web/app/globals.css`.
 
-| Phần | Sáng | Tối |
+| Tên | Màu | Dùng cho |
 | --- | --- | --- |
-| Nền | `#fafafa` | `#121212` |
-| Chữ chính | đen 92% | trắng 93% |
-| Chữ phụ | đen 58% | trắng 60% |
+| `background` | `#070918` | Nền trang |
+| `surface` | `#0e1330` | Khung |
+| `raised` | `#1a1f3c` | Nút phụ, dòng đang chọn |
+| `line` | `#242946` | Viền 1px |
+| `accent` | `#897bfd` | Dấu dòng đang hát, viền ô đang nhập |
+| `strong` | `#f0f1f6` | Chữ chính |
+| `muted` | `#a2a7c4` | Chữ phụ |
+| `subtle` | `#7d83a3` | Dòng thứ hai của tiêu đề |
+| `beam` | `#5fdfe8`, `#897bfd`, `#fcb76c` | Vạch chuyển màu trên tiêu đề |
 
-- Font Geist, có bộ chữ tiếng Việt. Chữ thường 15px, cao dòng 22px. Nhãn mục 13px, đậm 500.
-- Nhiều khoảng trống. Nội dung nằm trong một cột hẹp, khoảng 400px trên desktop và lề 16px trên điện thoại.
-- Khung vuông góc, viền mảnh 1px, không đổ bóng.
-- Mỗi màn hình có một nút chính bo tròn màu đậm. Các nút khác là chữ hoặc viền mảnh.
-- Có nút đổi sáng và tối. Mặc định theo máy.
+- Chỉ có chế độ tối.
+- Font Geist cho chữ thường, Geist Mono cho nhãn và thông tin phụ. Cả hai có bộ chữ tiếng Việt.
+- Tiêu đề có vạch chuyển màu ở trên, một dòng trắng và một dòng mờ (`Heading`).
+- Nội dung nằm trong khung bo góc 16px, có thanh tiêu đề và nhãn ở bên phải (`Panel`).
+- Nút bo tròn. Mỗi màn hình có một nút chính màu trắng, các nút khác dùng màu `raised`.
+- Player YouTube giữ góc vuông để không cắt mất phần nào của video.
 
 ## Ngôn ngữ
 

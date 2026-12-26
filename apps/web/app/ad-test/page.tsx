@@ -3,6 +3,8 @@
 import type { FinishReason } from "@karaoke/shared";
 import { useReducer, useState } from "react";
 import { Button } from "@/components/Button";
+import { Heading } from "@/components/Heading";
+import { Panel } from "@/components/Panel";
 import { SongRow } from "@/components/SongRow";
 import { useYouTubePlayer } from "@/lib/youtube";
 import { songs } from "./songs";
@@ -12,6 +14,7 @@ export default function AdTestPage() {
   const [run, dispatch] = useReducer(testRun, emptyRun);
   const [copied, setCopied] = useState(false);
   const { current } = run.room;
+  const finished = songs.filter((song) => run.log[song.id]?.outcome).length;
 
   const finishSong = (entryId: string, reason: FinishReason) =>
     dispatch({ type: "finish", entryId, reason });
@@ -33,14 +36,14 @@ export default function AdTestPage() {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-[1400px] gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="space-y-4">
-        <h1 className="text-strong">Thử quảng cáo</h1>
+    <main className="mx-auto grid w-full max-w-[1400px] items-start gap-8 px-4 py-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="space-y-5">
+        <Heading title="Thử quảng cáo." subtitle={`${songs.length} bài, phát lần lượt.`} />
         <p className="max-w-[60ch]">
           Bấm Bắt đầu và để các bài tự phát. Mỗi lần thấy quảng cáo, bấm Vừa thấy quảng cáo. Xong thì bấm Chép kết
           quả và dán vào chat.
         </p>
-        <div ref={container} className="aspect-video w-full border border-line" />
+        <div ref={container} className="aspect-video w-full border border-line bg-surface" />
         <div className="flex flex-wrap gap-2">
           {current ? (
             <>
@@ -60,9 +63,8 @@ export default function AdTestPage() {
           </Button>
         </div>
       </section>
-      <section>
-        <h2 className="mb-3 text-[13px] leading-[18px] font-medium">{songs.length} bài</h2>
-        <ol className="border border-line">
+      <Panel title="Danh sách" label={`${finished} / ${songs.length}`}>
+        <ol>
           {songs.map((song) => (
             <SongRow
               key={song.id}
@@ -72,7 +74,7 @@ export default function AdTestPage() {
             />
           ))}
         </ol>
-      </section>
+      </Panel>
     </main>
   );
 }

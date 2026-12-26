@@ -1,25 +1,36 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
-  --background: light-dark(#fafafa, #121212);
-  --strong: light-dark(rgb(0 0 0 / 0.92), rgb(255 255 255 / 0.93));
-  --muted: light-dark(rgb(0 0 0 / 0.58), rgb(255 255 255 / 0.6));
-  --line: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-strong: var(--strong);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --font-sans: var(--font-geist);
+@theme {
+  --color-background: #070918;
+  --color-surface: #0e1330;
+  --color-raised: #1a1f3c;
+  --color-line: #242946;
+  --color-accent: #897bfd;
+  --color-strong: #f0f1f6;
+  --color-muted: #a2a7c4;
+  --color-subtle: #7d83a3;
+  --font-sans: var(--font-geist), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+@utility beam {
+  background: linear-gradient(90deg, #5fdfe8, #897bfd, #fcb76c);
+}
+
+@utility label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
 }
 
 body {
-  background: var(--background);
-  color: var(--muted);
-  font-family: var(--font-geist), sans-serif;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font-family: var(--font-sans);
   font-size: 15px;
   line-height: 22px;
 }
