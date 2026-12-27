@@ -299,8 +299,8 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
                   title,
                   detail: singer,
                   action: (
-                    <Button aria-label={text.host.removeSong(title)} onClick={() => remove(id)}>
-                      {text.host.remove}
+                    <Button aria-label={text.removeSong(title)} onClick={() => remove(id)}>
+                      {text.remove}
                     </Button>
                   ),
                 }))}

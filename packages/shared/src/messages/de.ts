@@ -28,6 +28,8 @@ export const de: Messages = {
   },
   language: "Sprache",
   songCount: (count) => (count === 1 ? "1 Lied" : `${count} Lieder`),
+  remove: "Entfernen",
+  removeSong: (title) => `${title} entfernen`,
   home: {
     subtitle: "Scannen, Lied aussuchen, singen.",
     openHost: "Fernseher-Ansicht öffnen",
@@ -54,8 +56,6 @@ export const de: Messages = {
     hidesIn: (seconds) => `Noch ${seconds} s`,
     list: "Warteliste",
     listEmpty: "Kein Lied wartet.",
-    remove: "Entfernen",
-    removeSong: (title) => `${title} entfernen`,
     skip: "Nächstes Lied",
     fullscreen: "Vollbild",
     exitFullscreen: "Vollbild beenden",

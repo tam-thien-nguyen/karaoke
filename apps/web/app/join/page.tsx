@@ -1,6 +1,15 @@
 "use client";
 
-import { MAX_NAME_LENGTH, MAX_QUERY_LENGTH, songsUntil, type Command, type FailureCode, type Messages, type Song } from "@karaoke/shared";
+import {
+  MAX_NAME_LENGTH,
+  MAX_QUERY_LENGTH,
+  songsUntil,
+  type Command,
+  type Entry,
+  type FailureCode,
+  type Messages,
+  type Song,
+} from "@karaoke/shared";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/Button";
@@ -49,6 +58,7 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
   const [renaming, setRenaming] = useState(false);
   const [results, setResults] = useState<Song[]>([]);
   const [picked, setPicked] = useState<Picked | null>(null);
+  const [notRemoved, setNotRemoved] = useState<{ entryId: string; error: FailureCode } | null>(null);
   const { state, name } = room;
   const text = useText();
 
@@ -71,6 +81,13 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
       if (now?.videoId !== videoId) return now;
       return error ? { videoId, step: "chosen", error } : { videoId, step: "added" };
     });
+  }
+
+  async function remove({ id, videoId }: Entry) {
+    const error = await send({ type: "remove", entryId: id });
+    setNotRemoved(error && { entryId: id, error });
+    // The search results would still say that this song was added.
+    if (!error) setPicked((now) => (now?.videoId === videoId ? null : now));
   }
 
   if (room.status === "closed") {
@@ -182,13 +199,29 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
               title={text.guest.queueTitle}
               label={text.songCount(queue.length)}
               emptyText={text.guest.queueEmpty}
-              songs={queue.map(({ id, title, singer }) => ({
-                id,
-                title,
-                detail: singer,
-                active: id === state.current?.id,
-                mark: singer === name ? text.guest.mine : undefined,
-              }))}
+              songs={queue.map((entry) => {
+                const { id, title, singer } = entry;
+                const isPlaying = id === state.current?.id;
+                const isMine = singer === name;
+                return {
+                  id,
+                  title,
+                  detail: singer,
+                  active: isPlaying,
+                  mark: isMine ? text.guest.mine : undefined,
+                  swipe: true,
+                  action: isMine && !isPlaying && (
+                    <Button aria-label={text.removeSong(title)} onClick={() => remove(entry)}>
+                      {text.remove}
+                    </Button>
+                  ),
+                  children: notRemoved?.entryId === id && (
+                    <p role="alert" className="text-strong">
+                      {text.errors[notRemoved.error]}
+                    </p>
+                  ),
+                };
+              })}
             />
           </>
         )}

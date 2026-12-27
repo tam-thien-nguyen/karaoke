@@ -28,6 +28,8 @@ export const vi = {
   },
   language: "Ngôn ngữ",
   songCount: (count: number) => `${count} bài`,
+  remove: "Xóa",
+  removeSong: (title: string) => `Xóa ${title}`,
   home: {
     subtitle: "Quét mã, chọn bài, rồi hát.",
     openHost: "Mở màn hình TV",
@@ -54,8 +56,6 @@ export const vi = {
     hidesIn: (seconds: number) => `Ẩn sau ${seconds} giây`,
     list: "Danh sách",
     listEmpty: "Chưa có bài nào chờ.",
-    remove: "Xóa",
-    removeSong: (title: string) => `Xóa ${title}`,
     skip: "Bài kế tiếp",
     fullscreen: "Toàn màn hình",
     exitFullscreen: "Thoát toàn màn hình",

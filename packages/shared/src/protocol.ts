@@ -3,7 +3,7 @@ import type { FinishReason, RoomState } from "./room";
 export type Command =
   | { type: "add"; videoId: string }
   | { type: "rename"; name: string } // also gives a new guest the first name
-  | { type: "remove"; entryId: string } // host only
+  | { type: "remove"; entryId: string } // a waiting song, for guests only their own
   | { type: "finish"; entryId: string; reason: FinishReason }; // host only
 
 export type ErrorCode =

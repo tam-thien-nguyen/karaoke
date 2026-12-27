@@ -80,12 +80,38 @@ test("the host removes a waiting song", async () => {
   await vi.waitFor(() => expect(titles(guest2)).toEqual([SONG_A, SONG_C]));
 });
 
-test("guests cannot remove or finish, and the host cannot add or rename", async () => {
+test("a guest removes their own waiting song, and every device sees the new queue", async () => {
+  const { host, guest1, guest2 } = await party();
+  await add(guest1, SONG_A);
+  await add(guest2, SONG_B);
+  await add(guest1, SONG_C);
+  expect(await rename(guest2, "Minh Anh")).toBeNull();
+
+  const { id } = guest2.state!.upcoming[0];
+  expect(await remove(guest2, id)).toBeNull();
+  for (const device of [host, guest1, guest2]) {
+    await vi.waitFor(() => expect(titles(device)).toEqual([SONG_A, SONG_C]));
+  }
+  expect(await remove(guest2, id)).toBeNull();
+  expect(titles(host)).toEqual([SONG_A, SONG_C]);
+});
+
+test("a guest cannot remove the song of someone else, or their own while it plays", async () => {
+  const { code, host, guest1, guest2 } = await party();
+  await add(guest1, SONG_A);
+  await add(guest1, SONG_B);
+  const nameless = await connect(code, "guest");
+  expect(await remove(guest2, guest2.state!.upcoming[0].id)).toBe("not_allowed");
+  expect(await remove(nameless, nameless.state!.upcoming[0].id)).toBe("not_allowed");
+  expect(await remove(guest1, guest1.state!.current!.id)).toBeNull();
+  expect(titles(host)).toEqual([SONG_A, SONG_B]);
+});
+
+test("guests cannot finish, and the host cannot add or rename", async () => {
   const { code, host, guest1 } = await party();
   await add(guest1, SONG_A);
   await add(guest1, SONG_B);
   expect(await skip(guest1, guest1.state!.current!.id)).toBe("not_allowed");
-  expect(await remove(guest1, guest1.state!.upcoming[0].id)).toBe("not_allowed");
   expect(await add(host, SONG_C)).toBe("not_allowed");
   expect(await rename(host, "TV")).toBe("not_allowed");
   expect(titles(await connect(code, "guest"))).toEqual([SONG_A, SONG_B]);

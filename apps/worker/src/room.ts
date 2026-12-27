@@ -111,8 +111,8 @@ export class Room extends DurableObject<Env> {
 
   private async run(socket: WebSocket, command: Command): Promise<ErrorCode | null> {
     const [role, token] = this.ctx.getTags(socket);
-    const forHost = command.type === "remove" || command.type === "finish";
-    if (forHost !== (role === "host")) return "not_allowed";
+    const isHost = role === "host";
+    if (command.type !== "remove" && (command.type === "finish") !== isHost) return "not_allowed";
 
     switch (command.type) {
       case "add":
@@ -120,8 +120,7 @@ export class Room extends DurableObject<Env> {
       case "rename":
         return this.rename(token, command.name);
       case "remove":
-        this.update((state) => removeEntry(state, command.entryId));
-        return null;
+        return this.remove(command.entryId, isHost ? null : this.guests.get(token));
       case "finish":
         return this.finish(command.entryId, command.reason);
     }
@@ -138,6 +137,14 @@ export class Room extends DurableObject<Env> {
     if (!singer) return "not_allowed";
     if (this.isFull()) return "queue_full";
     this.update((state) => addEntry(state, { id: crypto.randomUUID(), videoId, title: video.title, singer }));
+    return null;
+  }
+
+  /** `singer` is null for the host, who may remove any waiting song. A song that is already gone is no error. */
+  private remove(entryId: string, singer: string | null | undefined): ErrorCode | null {
+    const entry = this.state?.upcoming.find(({ id }) => id === entryId);
+    if (entry && singer !== null && entry.singer !== singer) return "not_allowed";
+    this.update((state) => removeEntry(state, entryId));
     return null;
   }
 

@@ -26,7 +26,7 @@ type RoomState = { version: number; current: Entry | null; upcoming: Entry[] }
 type Command =
 	| { type: "add"; videoId: string }
 	| { type: "rename"; name: string }
-	| { type: "remove"; entryId: string } // chỉ host
+	| { type: "remove"; entryId: string } // bài đang chờ, khách chỉ xóa được bài của mình
 	| { type: "finish"; entryId: string; reason: "ended" | "skipped" | "unplayable" } // chỉ host
 ```
 
@@ -90,6 +90,12 @@ Các quyết định khi làm bước 3:
 ## Giao diện điện thoại
 
 Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn mấy bài trước lượt mình.
+
+Trong tab Hàng đợi, khách xóa được bài đang chờ của chính mình. Bài đang hát thì chỉ host bấm qua được.
+
+- Điện thoại và tablet: vuốt bài sang trái thì nút **Xóa** hiện ra ở bên phải.
+- Máy dùng chuột: nút **Xóa** luôn hiện ở bên phải.
+- Server kiểm tra bài là của ai, rồi gửi hàng đợi mới cho host và mọi khách.
 
 ## Phong cách
 

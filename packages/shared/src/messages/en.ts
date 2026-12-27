@@ -28,6 +28,8 @@ export const en: Messages = {
   },
   language: "Language",
   songCount: (count) => (count === 1 ? "1 song" : `${count} songs`),
+  remove: "Remove",
+  removeSong: (title) => `Remove ${title}`,
   home: {
     subtitle: "Scan, pick a song, sing.",
     openHost: "Open the TV screen",
@@ -54,8 +56,6 @@ export const en: Messages = {
     hidesIn: (seconds) => `Hides in ${seconds} s`,
     list: "Queue",
     listEmpty: "No songs waiting.",
-    remove: "Remove",
-    removeSong: (title) => `Remove ${title}`,
     skip: "Next song",
     fullscreen: "Full screen",
     exitFullscreen: "Exit full screen",
