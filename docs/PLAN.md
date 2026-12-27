@@ -139,7 +139,7 @@ Trong tab Hàng đợi, khách xóa được bài đang chờ của chính mình
 2. Room, hàng đợi, mã QR, bỏ qua và xóa bài. **Xong ngày 2026-12-26.**
 3. Tìm kiếm YouTube. **Xong ngày 2026-12-27.**
 4. Hoàn thiện giao diện và ba ngôn ngữ. **Xong ngày 2026-12-27.**
-5. Deploy lên Cloudflare. **Lên `workers.dev` ngày 2026-12-27.** Cách làm nằm trong [README.md](../README.md#deploy). Còn lại: xem quảng cáo trên máy host, gắn tên miền riêng.
+5. Deploy lên Cloudflare. **Lên `workers.dev` ngày 2026-12-27.** Cách làm nằm trong [README.md](../README.md#deploy). Tên miền riêng đã gắn cùng ngày, trong tab **Domains** của Worker. Còn lại: xem quảng cáo trên máy host.
 
 Mỗi bước có test cho phần logic, được chạy thử thật, rồi mới commit. Hỏi trước khi push.
 
