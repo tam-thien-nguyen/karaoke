@@ -211,7 +211,7 @@ function GuestRoom({ code, token }: { code: string; token: string }) {
                   mark: isMine ? text.guest.mine : undefined,
                   swipe: true,
                   action: isMine && !isPlaying && (
-                    <Button aria-label={text.removeSong(title)} onClick={() => remove(entry)}>
+                    <Button swipe aria-label={text.removeSong(title)} onClick={() => remove(entry)}>
                       {text.remove}
                     </Button>
                   ),

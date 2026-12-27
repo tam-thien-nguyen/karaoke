@@ -93,7 +93,7 @@ Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn m�
 
 Trong tab Hàng đợi, khách xóa được bài đang chờ của chính mình. Bài đang hát thì chỉ host bấm qua được.
 
-- Điện thoại và tablet: vuốt bài sang trái thì nút **Xóa** hiện ra ở bên phải.
+- Điện thoại và tablet: vuốt bài sang trái thì lộ ra nút **Xóa** màu đỏ, cao hết dòng, sát mép phải.
 - Máy dùng chuột: nút **Xóa** luôn hiện ở bên phải.
 - Server kiểm tra bài là của ai, rồi gửi hàng đợi mới cho host và mọi khách.
 
@@ -108,6 +108,7 @@ Trong tab Hàng đợi, khách xóa được bài đang chờ của chính mình
 | `raised` | `#1a1f3c` | Nút phụ, dòng đang chọn |
 | `line` | `#242946` | Viền 1px |
 | `accent` | `#897bfd` | Dấu dòng đang hát, viền ô đang nhập |
+| `danger` | `#d92f45` | Nút xóa khi vuốt |
 | `strong` | `#f0f1f6` | Chữ chính |
 | `muted` | `#a2a7c4` | Chữ phụ |
 | `subtle` | `#7d83a3` | Dòng thứ hai của tiêu đề |
