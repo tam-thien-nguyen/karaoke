@@ -43,3 +43,27 @@ yarn typecheck
 yarn lint
 yarn build
 ```
+
+## Deploy
+
+App chạy trên Cloudflare Workers. Mỗi lần push lên `main`, Cloudflare lấy code từ GitHub, build và deploy.
+
+Với một tài khoản Cloudflare mới, làm một lần:
+
+1. Deploy lần đầu từ máy, vì Cloudflare không tạo Worker khi chưa có mật khẩu và key. Lệnh cuối gửi hai giá trị trong `.env` lên Cloudflare, dưới dạng secret.
+
+   ```bash
+   yarn build
+   yarn workspace @karaoke/worker wrangler login
+   yarn workspace @karaoke/worker wrangler deploy --secrets-file ../../.env
+   ```
+
+2. Trong Cloudflare, mở **Workers & Pages > karaoke > Settings > Builds > Connect**, chọn repo này và nhánh `main`, rồi điền:
+
+   | Ô | Giá trị |
+   |---|---|
+   | Root directory | `apps/worker` |
+   | Build command | `yarn install --immutable && yarn workspace @karaoke/web build` |
+   | Deploy command | `npx wrangler deploy` |
+
+Các lần deploy sau giữ nguyên secret. Muốn đổi mật khẩu hoặc key trên app thật, vào **Settings > Variables and Secrets**. Sửa `.env` chỉ đổi trên máy.
