@@ -131,16 +131,15 @@ export function createRoomConnection(code: string, role: Role, token: string) {
     getSnapshot: () => snapshot,
 
     subscribe(listener: () => void) {
-      const listeners = new AbortController();
-      const { signal } = listeners;
-      window.addEventListener("online", wake, { signal });
-      document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake(), {
-        signal,
-      });
+      const wakeWhenVisible = () => document.visibilityState === "visible" && wake();
+      // Chromium 79 ignores `signal`, so the listeners are removed by hand.
+      window.addEventListener("online", wake);
+      document.addEventListener("visibilitychange", wakeWhenVisible);
       notify = listener;
       connect();
       return () => {
-        listeners.abort();
+        window.removeEventListener("online", wake);
+        document.removeEventListener("visibilitychange", wakeWhenVisible);
         notify = () => {};
         dropSocket();
       };

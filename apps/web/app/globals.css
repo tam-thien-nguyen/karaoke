@@ -18,6 +18,23 @@
   --font-mono: var(--font-geist-mono), monospace;
 }
 
+/* LG TVs from 2021 show the host page with Chromium 79. It has no container units, no `:has()` and no
+   `gap` in flex rows. No query can ask for that `gap`, so this asks for a feature of about the same age. */
+@custom-variant old {
+  @supports not (aspect-ratio: 1) {
+    @slot;
+  }
+}
+
+/* Tailwind sets this with `@property`, which Chromium 79 does not know. Without it borders disappear. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    --tw-border-style: solid;
+  }
+}
+
 @utility beam {
   background: linear-gradient(90deg, #5fdfe8, #897bfd, #fcb76c);
 }

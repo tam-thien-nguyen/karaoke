@@ -4,7 +4,7 @@ Tài liệu này ghi các quyết định đã chốt. Quy tắc viết code n�
 
 ## App làm gì
 
-- Màn hình chính (host) chạy trên máy tính nối TV và loa. Host phát lần lượt các video karaoke YouTube.
+- Màn hình chính (host) chạy trên máy tính nối TV và loa, hoặc trong trình duyệt của TV. Host phát lần lượt các video karaoke YouTube.
 - Khách quét mã QR trên host bằng điện thoại, tìm bài và chọn. Bài vào hàng đợi trên server. Bài thêm trước hát trước (queue, không phải stack).
 - App dùng cho cá nhân và bạn bè, chạy trên internet.
 
@@ -153,3 +153,6 @@ Mỗi bước có test cho phần logic, được chạy thử thật, rồi m�
 - YouTube báo lỗi 5 cả khi luồng video đứt giữa bài. Host vẫn qua bài, nhưng server không ẩn video đó.
 - Ngày 2026-12-26, cả 9 video tìm được với từ khóa "Sing King" đều từ chối nhúng, nên kênh này có vẻ chặn nhúng. Các video thử của Party Tyme Karaoke và Zoom Karaoke cho nhúng.
 - Chrome do Playwright điều khiển bị YouTube ngắt video sau khoảng 55 giây. Khi thử tự động, dùng video ngắn hơn 50 giây. Chrome bình thường không bị.
+- Trang host phải chạy được trên Chromium 79, vì đó là trình duyệt của TV LG đời 2021 (webOS 6, ví dụ OLED C1). `browserslist` lo phần cú pháp JavaScript, `postcss.config.ts` lo `@layer` và `padding-inline`. Next.js không thêm các hàm mới của trình duyệt như `replaceChildren`.
+- Chromium 79 cũng không có `space-y-*`, `gap` trong hàng flex, `aspect-ratio`, `:has()`, `dvh` và container query. Trong component của trang host, dùng `grid gap-*` thay cho `space-y-*`, và thêm class với tiền tố `old:` cho các phần còn lại. Tiền tố này nằm trong `globals.css` và chỉ có tác dụng trên trình duyệt cũ.
+- Muốn thử không cần TV thì tải Chromium 79 (bản snapshot 706915).

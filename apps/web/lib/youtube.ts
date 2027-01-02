@@ -87,7 +87,9 @@ export function useYouTubePlayer(entry: Entry | null, onFinished: OnFinished) {
     void loadApi().then((YT) => {
       if (cancelled || !container.current) return;
       const element = document.createElement("div");
-      container.current.replaceChildren(element);
+      // Chromium 79 has no `replaceChildren`.
+      container.current.textContent = "";
+      container.current.append(element);
       connected = connectPlayer(YT.Player, element, (entryId, reason) => reportFinished(entryId, reason));
       setPlayer(connected);
     });

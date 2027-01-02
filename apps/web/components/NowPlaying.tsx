@@ -10,7 +10,7 @@ type NowPlayingProps = {
 /** The thin bar above the video. */
 export function NowPlaying({ current, next, currentLabel, nextLabel }: NowPlayingProps) {
   return (
-    <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-2 md:flex">
+    <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-2 md:flex old:[&>*+*]:ml-6">
       <Song song={current} label={currentLabel} current />
       {next.map((song, index) => (
         <Song key={song.id} song={song} label={`${nextLabel} ${index + 1}`} />

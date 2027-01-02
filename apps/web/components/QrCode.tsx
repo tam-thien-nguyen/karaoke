@@ -13,7 +13,7 @@ export function QrCode({ link, label }: QrCodeProps) {
   const { data, size } = encode(link, { ecc: "M", border: QUIET_ZONE });
   const modules = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : "")));
   return (
-    <figure className="space-y-3">
+    <figure className="grid gap-3">
       <svg
         role="img"
         aria-label={label}

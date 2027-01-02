@@ -219,3 +219,19 @@ test("leaving closes the connection and stops everything", () => {
   vi.advanceTimersByTime(60_000);
   expect(sockets).toHaveLength(1);
 });
+
+test("leaving also stops everything in a browser that ignores `signal`", () => {
+  class OldEventTarget extends EventTarget {
+    addEventListener(type: string, listener: EventListenerOrEventListenerObject | null) {
+      super.addEventListener(type, listener);
+    }
+  }
+  vi.stubGlobal("window", new OldEventTarget());
+  vi.stubGlobal("document", Object.assign(new OldEventTarget(), { visibilityState: "visible" }));
+  const { leave } = openRoom();
+  leave();
+  window.dispatchEvent(new Event("online"));
+  document.dispatchEvent(new Event("visibilitychange"));
+  vi.advanceTimersByTime(60_000);
+  expect(sockets).toHaveLength(1);
+});

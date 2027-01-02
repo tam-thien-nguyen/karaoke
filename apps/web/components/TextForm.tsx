@@ -29,14 +29,14 @@ export function TextForm({
 }: TextFormProps) {
   return (
     <form
-      className="space-y-3"
+      className="grid gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
       }}
     >
-      <div className={inline ? "flex items-end gap-2" : "space-y-3"}>
-        <label className="block min-w-0 flex-1 space-y-2">
+      <div className={inline ? "flex items-end gap-2" : "grid gap-3"}>
+        <label className="grid min-w-0 flex-1 gap-2">
           <span className="label block">{label}</span>
           {/* Phones zoom into fields with text smaller than 16px. */}
           <input

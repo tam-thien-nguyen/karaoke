@@ -61,17 +61,16 @@ export function useIdle(watching: boolean, seconds: number): boolean {
   useEffect(() => {
     if (!watching) return;
     let timer = setTimeout(() => setIdle(true), seconds * 1000);
-    const listeners = new AbortController();
     const wake = () => {
       setIdle(false);
       clearTimeout(timer);
       timer = setTimeout(() => setIdle(true), seconds * 1000);
     };
-    for (const event of ["pointermove", "pointerdown", "keydown"]) {
-      window.addEventListener(event, wake, { signal: listeners.signal });
-    }
+    // Chromium 79 ignores `signal`, so the listeners are removed by hand.
+    const events = ["pointermove", "pointerdown", "keydown"];
+    for (const event of events) window.addEventListener(event, wake);
     return () => {
-      listeners.abort();
+      for (const event of events) window.removeEventListener(event, wake);
       clearTimeout(timer);
       setIdle(false);
     };

@@ -62,9 +62,9 @@ function OpenByName() {
   const link = new URL(location.href);
   link.hostname = "localhost";
   return (
-    <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
+    <main className="mx-auto grid w-full max-w-[480px] gap-6 px-4 py-16">
       <Heading title={text.host.ipTitle} subtitle={text.host.ipSubtitle} aside={<LanguageSelect />} />
-      <a href={link.href} className="inline-block py-2.5 text-strong underline decoration-accent underline-offset-4">
+      <a href={link.href} className="justify-self-start py-2.5 text-strong underline decoration-accent underline-offset-4">
         {link.href}
       </a>
     </main>
@@ -82,7 +82,7 @@ function SignIn({ reason, onOpened }: { reason: CloseReason | null; onOpened: ()
   });
 
   return (
-    <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
+    <main className="mx-auto grid w-full max-w-[480px] gap-6 px-4 py-16">
       <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} aside={<LanguageSelect />} />
       {reason && (
         <p role="status" className="text-strong">
@@ -189,9 +189,9 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
     // Browsers allow sound after any click on the page.
     <main
       onClick={onAllowSound}
-      className={`flex h-dvh flex-col gap-4 p-4 ${buttonsHidden ? "cursor-none" : ""}`}
+      className={`flex h-dvh flex-col gap-4 p-4 old:h-screen ${buttonsHidden ? "cursor-none" : ""}`}
     >
-      <header className="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-center">
+      <header className="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-center old:mb-4 old:[&>*+*]:ml-6">
         {isPlaying && current ? (
           <NowPlaying
             current={current}
@@ -209,9 +209,9 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
         </p>
         {state && (
           <div
-            className={`flex shrink-0 flex-wrap items-center gap-2 ${
+            className={`flex shrink-0 flex-wrap items-center gap-2 old:[&>*+*]:ml-2 ${
               // On wide screens the songs take the free place. On narrow ones that would resize the video.
-              buttonsHidden ? "not-has-focus-visible:max-lg:invisible not-has-focus-visible:lg:hidden" : ""
+              buttonsHidden ? "not-has-focus-visible:max-lg:invisible not-has-focus-visible:lg:hidden old:hidden" : ""
             }`}
           >
             {isPlaying && (
@@ -253,7 +253,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
               : "hidden"
           }
         >
-          <div ref={container} className="aspect-video h-fit w-[min(100cqw,calc(100cqh*16/9))] bg-surface" />
+          <div ref={container} className="aspect-video h-fit w-[min(100cqw,calc(100cqh*16/9))] bg-surface old:size-full" />
         </div>
 
         {phase === "empty" && (
@@ -261,7 +261,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
         )}
         {phase === "invite" && current && (
           <HostScreen title={text.host.inviteTitle(current.singer)} subtitle={current.title} qr={qr}>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4 old:[&>*+*]:ml-4">
               <Button primary large disabled={isOver} onClick={startSong}>
                 {soundAllowed ? text.host.singNow : text.host.start}
               </Button>
@@ -279,7 +279,7 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
         {room.status === "connecting" && !state && <p role="status">{text.connection.connecting}</p>}
 
         {state && panel && (
-          <aside className="min-h-0 flex-1 space-y-3 overflow-y-auto lg:w-[30%] lg:flex-none">
+          <aside className="grid min-h-0 flex-1 auto-rows-max content-start gap-3 overflow-y-auto lg:w-[30%] lg:flex-none old:ml-4">
             {panel === "qr" && (
               <Panel title={text.host.scanToAdd} label={text.host.hidesIn(qrHidesIn)}>
                 <div className="p-4">
@@ -308,9 +308,9 @@ function HostRoom({ session, soundAllowed, onAllowSound, onLost }: HostRoomProps
             )}
             {panel === "newRoom" && (
               <Panel title={text.host.newRoomQuestion}>
-                <div className="space-y-4 p-4">
+                <div className="grid gap-4 p-4">
                   <p>{text.host.newRoomWarning}</p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-2 old:[&>*+*]:ml-2">
                     <Button disabled={replacing} onClick={openNewRoom}>
                       {replacing ? text.host.creatingRoom : text.host.newRoom}
                     </Button>

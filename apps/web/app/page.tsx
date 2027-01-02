@@ -11,9 +11,9 @@ export default function HomePage() {
   if (!useLanguage()) return null;
 
   return (
-    <main className="mx-auto w-full max-w-[480px] space-y-6 px-4 py-16">
+    <main className="mx-auto grid w-full max-w-[480px] gap-6 px-4 py-16">
       <Heading title="Karaoke" subtitle={text.home.subtitle} aside={<LanguageSelect />} />
-      <Link href="/host" className="inline-block py-2.5 text-strong underline decoration-accent underline-offset-4">
+      <Link href="/host" className="justify-self-start py-2.5 text-strong underline decoration-accent underline-offset-4">
         {text.home.openHost}
       </Link>
     </main>
