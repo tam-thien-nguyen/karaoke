@@ -38,10 +38,7 @@ export default function JoinPage() {
       <Suspense>
         <Join />
       </Suspense>
-      {/* On a short page it stays at the bottom of the screen. */}
-      <div className="mt-auto">
-        <Footer />
-      </div>
+      <Footer />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import type { CloseReason, FailureCode, HostSession } from "@karaoke/shared";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Button } from "@/components/Button";
+import { Footer } from "@/components/Footer";
 import { Heading } from "@/components/Heading";
 import { HostScreen } from "@/components/HostScreen";
 import { LanguageSelect } from "@/components/LanguageSelect";
@@ -82,21 +83,24 @@ function SignIn({ reason, onOpened }: { reason: CloseReason | null; onOpened: ()
   });
 
   return (
-    <main className="mx-auto grid w-full max-w-[480px] gap-6 px-4 py-16">
-      <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} aside={<LanguageSelect />} />
-      {reason && (
-        <p role="status" className="text-strong">
-          {text.closed[reason]}
-        </p>
-      )}
-      <TextForm
-        {...form}
-        primary
-        type="password"
-        autoComplete="current-password"
-        label={text.host.password}
-        submitLabel={form.busy ? text.host.openingRoom : text.host.openRoom}
-      />
+    <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-16 pb-6 old:min-h-screen">
+      <div className="mb-6 grid gap-6">
+        <Heading title={text.host.signInTitle} subtitle={text.host.signInSubtitle} aside={<LanguageSelect />} />
+        {reason && (
+          <p role="status" className="text-strong">
+            {text.closed[reason]}
+          </p>
+        )}
+        <TextForm
+          {...form}
+          primary
+          type="password"
+          autoComplete="current-password"
+          label={text.host.password}
+          submitLabel={form.busy ? text.host.openingRoom : text.host.openRoom}
+        />
+      </div>
+      <Footer />
     </main>
   );
 }
