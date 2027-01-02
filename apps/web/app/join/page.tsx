@@ -14,6 +14,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Button } from "@/components/Button";
 import { EditButton } from "@/components/EditButton";
+import { Footer } from "@/components/Footer";
 import { Heading } from "@/components/Heading";
 import { LanguageSelect } from "@/components/LanguageSelect";
 import { SongList } from "@/components/SongList";
@@ -33,10 +34,14 @@ type Picked = { videoId: string; step: "chosen" | "adding" | "added"; error?: Fa
 
 export default function JoinPage() {
   return (
-    <main className="mx-auto w-full max-w-[560px] space-y-6 px-4 py-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-6 px-4 py-6">
       <Suspense>
         <Join />
       </Suspense>
+      {/* On a short page it stays at the bottom of the screen. */}
+      <div className="mt-auto">
+        <Footer />
+      </div>
     </main>
   );
 }

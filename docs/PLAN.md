@@ -91,6 +91,8 @@ Các quyết định khi làm bước 3:
 
 Có hai tab: **Tìm bài** và **Hàng đợi**. Tab Hàng đợi hiện còn mấy bài trước lượt mình.
 
+Cuối trang có footer ghi tên tác giả và bản quyền (`Footer`). Trang host không có footer, để dành chỗ cho video.
+
 Trong tab Hàng đợi, khách xóa được bài đang chờ của chính mình. Bài đang hát thì chỉ host bấm qua được.
 
 - Điện thoại và tablet: vuốt bài sang trái thì lộ ra nút **Xóa** màu đỏ, cao hết dòng, sát mép phải.

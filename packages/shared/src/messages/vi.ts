@@ -30,6 +30,10 @@ export const vi = {
   songCount: (count: number) => `${count} bài`,
   remove: "Xóa",
   removeSong: (title: string) => `Xóa ${title}`,
+  footer: {
+    software: "Phần mềm của Tam Nguyen",
+    copyright: "Bản quyền © Tam Nguyen",
+  },
   home: {
     subtitle: "Quét mã, chọn bài, rồi hát.",
     openHost: "Mở màn hình TV",
