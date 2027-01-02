@@ -30,10 +30,7 @@ export const en: Messages = {
   songCount: (count) => (count === 1 ? "1 song" : `${count} songs`),
   remove: "Remove",
   removeSong: (title) => `Remove ${title}`,
-  footer: {
-    software: "Software by Tam Nguyen",
-    copyright: "Copyright © Tam Nguyen",
-  },
+  copyright: "Copyright © 2026 Tam Nguyen. All rights reserved.",
   home: {
     subtitle: "Scan, pick a song, sing.",
     openHost: "Open the TV screen",

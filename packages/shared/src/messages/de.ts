@@ -30,10 +30,7 @@ export const de: Messages = {
   songCount: (count) => (count === 1 ? "1 Lied" : `${count} Lieder`),
   remove: "Entfernen",
   removeSong: (title) => `${title} entfernen`,
-  footer: {
-    software: "Software von Tam Nguyen",
-    copyright: "Copyright © Tam Nguyen",
-  },
+  copyright: "Copyright © 2026 Tam Nguyen. Alle Rechte vorbehalten.",
   home: {
     subtitle: "Scannen, Lied aussuchen, singen.",
     openHost: "Fernseher-Ansicht öffnen",
